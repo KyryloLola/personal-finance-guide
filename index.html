@@ -1109,146 +1109,174 @@ document.getElementById('btn-lang').addEventListener('click', () => {
 
 renderAll();
 
-// Antigravity-style calm lo-fi zero-gravity particle field
-(function initAntigravityBg() {
+// Lo-Fi Interactive Google Sheets Grid background
+(function initSheetsGridBg() {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const c = document.getElementById('bg-fx');
   if (!c) return;
   const ctx = c.getContext('2d');
-  const COLORS = ['#89b4d8', '#b4a7d6', '#8ec0a9', '#d9a46f'];
-  let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let pts = [], ripples = [];
-  const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
+  const CELL_W = 96, CELL_H = 34, HEAD_W = 34, HEAD_H = 24;
+  const TOKENS = [
+    '=SUMIFS', '=VLOOKUP', '=ARRAYFORMULA', '=MINIFS', '=FILTER',
+    '=LET', '=MAP', '₴', '51%', 'UAH', 'USD', 'EUR', 'E3', 'E4', 'G2', 'O2', 'B15', 'B5'
+  ];
+  const PALETTE = ['#89b4d8', '#8ec0a9', '#b4a7d6', '#d9a46f'];
+  let W = 0, H = 0, cols = 0, rows = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let whispers = [], waves = [];
+  const mouse = { x: -9999, y: -9999, active: false };
+  let curCol = -1, curRow = -1, drawX = -999, drawY = -999, focusAlpha = 0;
+
+  function colLabel(i) {
+    let s = '', n = i;
+    while (n >= 0) { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; }
+    return s;
+  }
+
+  function spawnWhisper() {
+    return {
+      col: Math.floor(Math.random() * Math.max(1, cols)),
+      row: Math.floor(Math.random() * Math.max(1, rows)),
+      txt: TOKENS[Math.floor(Math.random() * TOKENS.length)],
+      colHex: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+      age: 0,
+      life: 260 + Math.random() * 280
+    };
+  }
 
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
     c.width = W * dpr; c.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(95, Math.max(42, Math.round((W * H) / 18500)));
-    if (pts.length !== count) {
-      pts = Array.from({ length: count }, (_, i) => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: (Math.random() - 0.5) * 0.22 - 0.05, // subtle upward zero-gravity drift
-        r: 1.1 + Math.random() * 1.8,
-        col: COLORS[i % COLORS.length],
-        phase: Math.random() * Math.PI * 2
-      }));
-    }
+    cols = Math.ceil((W - HEAD_W) / CELL_W) + 1;
+    rows = Math.ceil((H - HEAD_H) / CELL_H) + 1;
+    const target = Math.min(18, Math.max(8, Math.round((cols * rows) / 28)));
+    whispers = Array.from({ length: target }, () => {
+      const w = spawnWhisper();
+      w.age = Math.random() * w.life;
+      return w;
+    });
   }
   window.addEventListener('resize', resize);
   resize();
 
   window.addEventListener('mousemove', e => {
-    mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.active = true;
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
+    const nc = Math.floor((mouse.x - HEAD_W) / CELL_W);
+    const nr = Math.floor((mouse.y - HEAD_H) / CELL_H);
+    if (nc >= 0 && nr >= 0) { curCol = nc; curRow = nr; }
   }, { passive: true });
   window.addEventListener('mouseleave', () => { mouse.active = false; });
   window.addEventListener('click', e => {
-    ripples.push({ x: e.clientX, y: e.clientY, r: 6, max: 190, alpha: 0.28 });
+    const cc = Math.floor((e.clientX - HEAD_W) / CELL_W);
+    const cr = Math.floor((e.clientY - HEAD_H) / CELL_H);
+    if (cc >= 0 && cr >= 0) waves.push({ col: cc, row: cr, r: 0, max: 6.5, alpha: 0.24 });
   }, { passive: true });
 
-  let tick = 0;
   function frame() {
-    tick += 0.012;
-    if (mouse.active) {
-      if (mouse.x < -1000) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
-      mouse.x += (mouse.tx - mouse.x) * 0.09;
-      mouse.y += (mouse.ty - mouse.y) * 0.09;
-    }
-
     ctx.clearRect(0, 0, W, H);
 
-    // Soft lo-fi cursor halo
-    if (mouse.active) {
-      const halo = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 210);
-      halo.addColorStop(0, 'rgba(137, 180, 216, 0.08)');
-      halo.addColorStop(1, 'rgba(137, 180, 216, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(mouse.x, mouse.y, 210, 0, Math.PI * 2);
-      ctx.fill();
+    // 1. Subtle Google Sheets grid lines
+    ctx.strokeStyle = 'rgba(212, 200, 184, 0.048)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= cols; i++) {
+      const x = HEAD_W + i * CELL_W + 0.5;
+      ctx.moveTo(x, HEAD_H); ctx.lineTo(x, H);
+    }
+    for (let j = 0; j <= rows; j++) {
+      const y = HEAD_H + j * CELL_H + 0.5;
+      ctx.moveTo(HEAD_W, y); ctx.lineTo(W, y);
+    }
+    ctx.stroke();
+
+    // 2. Subtle column (A, B, C...) & row (1, 2, 3...) headers along edges
+    ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < cols; i++) {
+      const isAct = mouse.active && i === curCol;
+      ctx.fillStyle = isAct ? 'rgba(142, 192, 169, 0.45)' : 'rgba(212, 200, 184, 0.13)';
+      ctx.fillText(colLabel(i), HEAD_W + i * CELL_W + CELL_W / 2, HEAD_H / 2 + 1);
+    }
+    for (let j = 0; j < rows; j++) {
+      const isAct = mouse.active && j === curRow;
+      ctx.fillStyle = isAct ? 'rgba(142, 192, 169, 0.45)' : 'rgba(212, 200, 184, 0.13)';
+      ctx.fillText(String(j + 1), HEAD_W / 2, HEAD_H + j * CELL_H + CELL_H / 2);
     }
 
-    // Gentle click ripples
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      const rp = ripples[i];
-      rp.r += 2.1;
-      rp.alpha *= 0.965;
-      if (rp.alpha < 0.01 || rp.r > rp.max) { ripples.splice(i, 1); continue; }
-      ctx.beginPath();
-      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(142, 192, 169, ${rp.alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-    }
-
-    // Update & draw particles
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      // Anti-gravity gentle repulsion around cursor
-      if (mouse.active) {
-        const dx = p.x - mouse.x, dy = p.y - mouse.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < 24000 && d2 > 4) {
-          const d = Math.sqrt(d2);
-          const force = (1 - d / 155) * 0.045;
-          p.vx += (dx / d) * force;
-          p.vy += (dy / d) * force;
-        }
-      }
-      // Subtle ripple push
-      for (let k = 0; k < ripples.length; k++) {
-        const rp = ripples[k];
-        const dx = p.x - rp.x, dy = p.y - rp.y;
-        const d = Math.sqrt(dx * dx + dy * dy);
-        if (Math.abs(d - rp.r) < 18 && d > 1) {
-          p.vx += (dx / d) * 0.06;
-          p.vy += (dy / d) * 0.06;
-        }
-      }
-      // Smooth velocity damping back to calm float
-      p.vx *= 0.985;
-      p.vy = p.vy * 0.985 - 0.0012;
-      p.x += p.vx + Math.sin(tick + p.phase) * 0.08;
-      p.y += p.vy + Math.cos(tick * 0.8 + p.phase) * 0.06;
-
-      if (p.x < -12) p.x = W + 12;
-      if (p.x > W + 12) p.x = -12;
-      if (p.y < -12) p.y = H + 12;
-      if (p.y > H + 12) p.y = -12;
-
-      const glowA = 0.32 + 0.18 * Math.sin(tick * 1.4 + p.phase);
-      ctx.globalAlpha = glowA;
-      ctx.fillStyle = p.col;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Subtle constellation lines only near cursor + nearest neighbors
-    ctx.lineWidth = 0.85;
-    for (let i = 0; i < pts.length; i++) {
-      const a = pts[i];
-      if (mouse.active) {
-        const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
-        if (md < 175) {
-          ctx.globalAlpha = (1 - md / 175) * 0.26;
-          ctx.strokeStyle = a.col;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-        }
-      }
-      for (let j = i + 1; j < pts.length; j++) {
-        const b = pts[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 105) {
-          ctx.globalAlpha = (1 - d / 105) * 0.12;
-          ctx.strokeStyle = '#89b4d8';
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-      }
+    // 3. Calm breathing formula whispers in distant cells
+    ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'left';
+    for (let i = 0; i < whispers.length; i++) {
+      const w = whispers[i];
+      w.age += 1;
+      if (w.age >= w.life) { whispers[i] = spawnWhisper(); continue; }
+      const t = w.age / w.life;
+      const a = Math.sin(t * Math.PI) * 0.22;
+      const x = HEAD_W + w.col * CELL_W;
+      const y = HEAD_H + w.row * CELL_H;
+      ctx.fillStyle = w.colHex;
+      ctx.globalAlpha = a * 0.28;
+      ctx.fillRect(x + 1, y + 1, CELL_W - 2, CELL_H - 2);
+      ctx.globalAlpha = a;
+      ctx.fillText(w.txt, x + 8, y + CELL_H / 2);
     }
     ctx.globalAlpha = 1;
+
+    // 4. Recalculation wave on click
+    for (let i = waves.length - 1; i >= 0; i--) {
+      const wv = waves[i];
+      wv.r += 0.11;
+      wv.alpha *= 0.962;
+      if (wv.alpha < 0.008 || wv.r > wv.max) { waves.splice(i, 1); continue; }
+      const rInt = Math.ceil(wv.r);
+      for (let dc = -rInt; dc <= rInt; dc++) {
+        for (let dr = -rInt; dr <= rInt; dr++) {
+          const dist = Math.hypot(dc, dr);
+          const band = 1 - Math.abs(dist - wv.r);
+          if (band > 0) {
+            const cc = wv.col + dc, rr = wv.row + dr;
+            if (cc >= 0 && cc < cols && rr >= 0 && rr < rows) {
+              ctx.fillStyle = `rgba(142, 192, 169, ${(band * wv.alpha).toFixed(3)})`;
+              ctx.fillRect(HEAD_W + cc * CELL_W + 1, HEAD_H + rr * CELL_H + 1, CELL_W - 2, CELL_H - 2);
+            }
+          }
+        }
+      }
+    }
+
+    // 5. Smooth Google Sheets active cell cursor + row/column highlight + fill handle
+    focusAlpha += ((mouse.active && curCol >= 0 && curRow >= 0 ? 1 : 0) - focusAlpha) * 0.09;
+    if (focusAlpha > 0.01 && curCol >= 0 && curRow >= 0) {
+      const tx = HEAD_W + curCol * CELL_W;
+      const ty = HEAD_H + curRow * CELL_H;
+      if (drawX < -500) { drawX = tx; drawY = ty; }
+      drawX += (tx - drawX) * 0.2;
+      drawY += (ty - drawY) * 0.2;
+
+      // Row & column subtle wash
+      ctx.fillStyle = `rgba(137, 180, 216, ${(0.032 * focusAlpha).toFixed(3)})`;
+      ctx.fillRect(HEAD_W, drawY, W - HEAD_W, CELL_H);
+      ctx.fillRect(drawX, HEAD_H, CELL_W, H - HEAD_H);
+
+      // Active cell fill & crisp border
+      ctx.fillStyle = `rgba(142, 192, 169, ${(0.065 * focusAlpha).toFixed(3)})`;
+      ctx.fillRect(drawX + 0.5, drawY + 0.5, CELL_W - 1, CELL_H - 1);
+      ctx.strokeStyle = `rgba(142, 192, 169, ${(0.48 * focusAlpha).toFixed(3)})`;
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(drawX + 0.5, drawY + 0.5, CELL_W - 1, CELL_H - 1);
+
+      // Signature Google Sheets bottom-right fill handle
+      ctx.fillStyle = `rgba(142, 192, 169, ${(0.78 * focusAlpha).toFixed(3)})`;
+      ctx.fillRect(drawX + CELL_W - 3.5, drawY + CELL_H - 3.5, 6, 6);
+
+      // Subtle cell address inside active cell (e.g. D12)
+      ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = `rgba(142, 192, 169, ${(0.42 * focusAlpha).toFixed(3)})`;
+      ctx.fillText(colLabel(curCol) + (curRow + 1), drawX + 7, drawY + CELL_H / 2);
+    }
+
     requestAnimationFrame(frame);
   }
   frame();
