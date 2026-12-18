@@ -872,134 +872,190 @@ function renderAll() {
 
 const DOCS = {
   uk: [
-    { id: 'start', title: '1. Перший запуск', h: 'Перший запуск і підключення Monobank',
-      p: 'Таблиця працює повністю у твоєму Google Диску — жодних сторонніх серверів.',
+    { id: 'menu', title: 'Меню «💰 Фінанси»', h: 'Верхнє меню «💰 Фінанси» (02_menu.gs)',
+      p: 'З’являється зверху в Google Таблицях одразу після відкриття файлу. Мова меню підлаштовується під твій Google-акаунт.',
       li: [
-        'Натисни «Скопіювати таблицю собі» на головній сторінці лендінгу — відкриється Google Sheets із кнопкою «Створити копію».',
-        'Зайди на api.monobank.ua, відскануй QR у додатку Monobank і скопіюй особистий токен (він працює тільки на читання).',
-        'У своїй копії відкрий меню «💰 Фінанси → Підключити Monobank», підтвердь дозволи Google і встав токен.',
-        'Через ліміт Monobank (1 запит на хвилину) історія підтягується поступово у фоні — вкладку можна закривати.'
+        '«Оновити з Monobank» — запускає syncMonobank вручну (баланси, курси, 1 рахунок виписки).',
+        '«Панель налаштувань» — відкриває бічну панель швидких налаштувань.',
+        '«Категорії» / «Правила» — показує приховану тех-вкладку; щойно перейдеш на іншу вкладку, onSelectionChange сховає її назад сама.',
+        '«Підключити Monobank» — просить токен з api.monobank.ua і вмикає фонові тригери.',
+        '«Синхронізувати календар платежів» / «Тестове сповіщення» — ручний запуск календаря й перевірка пошти.',
+        '«Перекатегоризувати» — проганяє нові правила по старих операціях (не чіпає ті, де є галочка «Змінено вручну»).',
+        '«Оновити вигляд таблиці» — застосовує останні оновлення макета й стилю.',
+        '«Зробити бекап зараз» — одразу кладе .xlsx у папку Google Диска «Finance backup».'
       ],
-      tip: 'Порада: поки банк не підключений, у таблиці показані демо-дані. Після підключення вони автоматично заміняться твоїми.' },
-    { id: 'home', title: '2. Вкладка «Головна»', h: 'Головна — твій щоденний екран',
-      p: 'Спроєктована у дві колонки (A і B), щоб зручно відкривалась на телефоні без горизонтального скролу.',
+      tip: 'Усі приховані тех-вкладки (Категорії, Правила, Рахунки (дані)) не заважають у звичайній роботі й самі ховаються при виході з них.' },
+    { id: 'home', title: 'Головна', h: 'Головна — куди клікати (05_checkboxes.gs)',
+      p: 'Дві колонки (A і B) під телефон. Жовті клітинки = фільтри, сині = переходи на інші вкладки.',
       li: [
-        'Жовті клітинки можна змінювати: Місяць (B3), Рахунок (B4) та Категорія зблизька (B66).',
-        'Сині посилання ведуть на інші вкладки: «💵 Готівка →», «Рахунки →», «Транзакції →», «Платежі →», «Звіт за рік →».',
-        'Блок «Звідки й куди за місяць» показує баланс на 1-ше число, дохід (ФОП і особисті), податки, витрати, відкладене та підсумок зараз.',
-        'Внизу — топ-10 категорій витрат і «Категорія зблизька» (топ-5 місць, куди пішли гроші).'
+        'B3 (Місяць) — вибираєш будь-який місяць; homePicked_ миттєво перераховує всі блоки й ховає порожні рядки.',
+        'B4 (Рахунок) — вибираєш «Усі рахунки» або конкретну картку; скрипт автоматично фільтрує «Транзакції», оновлює «Звіт за рік» і позначає рахунок у «Рахунках».',
+        'B66 (Категорія зблизька) — показує кількість операцій, частку та топ-5 місць («кому / де») саме по цій категорії.',
+        'Сині посилання: B1 («💵 Готівка →»), B10 («Рахунки →»), B18 і B65 («Транзакції →»), B36 і A38 («Платежі →»), B40 («Звіт за рік →»).'
       ],
-      tip: 'Порада: вибери будь-який рахунок у B4 — уся Головна, Транзакції та Звіт за рік одразу покажуть цифри лише по ньому.' },
-    { id: 'tx', title: '3. Транзакції та правила', h: 'Транзакції й автоматичні категорії',
-      p: 'Усі операції з Monobank, Готівки та ручних рахунків збираються сюди в одну базу.',
+      tip: 'Нічого крім жовтих B3, B4, B66 тут редагувати не треба — усі інші 119 клітинок рахуються формулами самі.' },
+    { id: 'tx', title: 'Транзакції', h: 'Транзакції — кліки й галочки (08_demo.gs)',
+      p: 'Головна база операцій із Monobank, Готівки та Рахунків. Скрипт learnCategory_ слухає три колонки:',
       li: [
-        'Зміна категорії в колонці H змінює лише цю одну операцію.',
-        'Якщо поставити галочку «Для всіх схожих» (колонка P) — скрипт запише правило у приховану вкладку «Правила» і надалі сам розпізнаватиме такі оплати.',
-        'Якщо поставити галочку «Регулярний платіж» (колонка R) — операція додасться у вкладку «Платежі».',
-        'Колонки G (сума в грн), I (тип), J (місяць) і O рахуються формулами самі — їх не треба чіпати.'
+        'Колонка H (Категорія) — вибираєш іншу категорію: змінюється лише цей рядок, а в Q («Змінено вручну») ставиться TRUE, щоб правила його не перетирали.',
+        'Колонка P (галочка «Для всіх схожих») — ставить галочку → скрипт записує нове правило у «Правила», перекатегоризовує схожі операції й сам знімає галочку.',
+        'Колонка R (галочка «Регулярний платіж») — ставить галочку → payFromTx_ одразу додає цей платіж у вкладку «Платежі» з назвою, сумою й днем місяця.',
+        'Колонки G (сума грн), I (тип), J (місяць), O (фільтр рахунку) — це 4 живі ARRAYFORMULA у рядку 2, вони захищені.'
       ],
-      tip: 'Порада: перекази людям (включно з родиною) рахуються як витрати у своїй категорії, а податки йдуть окремим рядком.' },
-    { id: 'cash', title: '4. Готівка з телефона', h: 'Швидкий облік готівки',
-      p: 'Вкладка «Готівка» зроблена спеціально для мобільного додатку Google Таблиці.',
+      tip: 'Скрипт ніколи не додає регулярні платежі автоматично — тільки коли ти сам ставиш галочку в R або вписуєш на вкладці «Платежі».' },
+    { id: 'cash', title: 'Готівка', h: 'Готівка — форма для телефона (18_cash.gs)',
+      p: 'Верхні рядки 1–10 закріплені на екрані. Кожна дія синхронізується з «Транзакціями» через cashEdited_.',
       li: [
-        'Зверху закріплена форма: введи суму (без мінуса), вибери категорію, додай коротку нотатку (зручно надиктувати голосом) і постав галочку «Зберегти».',
-        'Якщо це надходження готівки — постав галочку «Дохід» перед збереженням.',
-        'Кожен запис миттєво дублюється у «Транзакції» під рахунком «Готівка». Виправлення чи видалення рядка теж синхронізується.',
-        'Якщо не вибрати категорію, запис отримає «Нерозібране» — лічильник зверху нагадає розібрати їх пізніше.'
+        'C7 (Сума) — вводиш число без мінуса (наприклад, 120).',
+        'C8 (Категорія) — вибираєш зі списку (якщо не вибрати, підставиться «Нерозібране»).',
+        'C9 (Нотатка) — короткий підпис (зручно надиктувати голосом на телефоні).',
+        'A10 (галочка «Дохід») — став тільки якщо це надходження готівки, а не витрата.',
+        'C10 (галочка «Зберегти») — штампує поточну дату й час, вставляє запис першим у список (рядок 13+), дзеркалить у «Транзакції» під рахунком «Готівка» й очищає форму.',
+        'Рядки 13+ (A–D) — можна правити або очищати старі записи: зміни й видалення одразу оновлюють «Транзакції».',
+        'D1 («← Головна») — швидке повернення на Головну.'
       ],
-      tip: 'Порада: початковий залишок готівки в гаманці можна один раз задати на вкладці «Рахунки».' },
-    { id: 'bills', title: '5. Платежі, цілі, інвестиції', h: 'Регулярні платежі, цілі та інвестиції',
-      p: 'Додаткові екрани, які самі звіряються з твоїми транзакціями та банками.',
+      tip: 'Зверху в D2–D5 формули одразу показують поточний залишок готівки, витрати/доходи за місяць і кількість «Нерозібраного».' },
+    { id: 'accounts', title: 'Рахунки', h: 'Рахунки — ручні операції й баланси (16_manual.gs)',
+      p: 'Зручна вітрина карток, ФОП, банок і ручних рахунків (інші банки, готівка). Слухає avEdited_.',
       li: [
-        'Платежі: додаються тільки людиною (галочка R у Транзакціях або вручну). Таблиця сама знаходить фактичні оплати за назвою й сумою ±25% і ставить статус (Оплачено / Скоро / Очікується / Не оплачено).',
-        'Цілі: прив’яжи ціль до банки або рахунку — прогрес і темп на місяць рахуються автоматично. Дедлайн необов’язковий.',
-        'Інвестиції: вкладення і виплати підтягуються з Транзакцій за ключовим словом, а поточну ринкову вартість можна оновлювати вручну (вона йде на Головну).'
+        'B4 (Рахунок) — вибери зі списку або впиши нову назву (наприклад, «Приват»): скрипт сам створить новий ручний рахунок!',
+        'B5 (Сума), B6 (Категорія), B7 (Нотатка) — параметри ручної операції (мінус для витрати).',
+        'B8 (галочка «Додати») — manualAdd_ записує операцію в «Транзакції», перераховує баланс і очищає форму.',
+        'Список рахунків (рядки 10+, колонка B) — для ручних рахунків можна змінити початковий баланс прямо в B: скрипт перерахує підсумок.',
+        'Сині лінки: B3 («Транзакції →») та «← Головна».'
       ],
-      tip: 'Порада: якщо в Платежах вибрати нагадування «Календар», скрипт створить повторювані події в Google Calendar «Finance» без зазначення сум.' },
-    { id: 'settings', title: '6. Налаштування, пошта, бекап', h: 'Пульт керування, теми та безпека',
-      p: 'Усі параметри зібрані на вкладці «Налаштування» в колонках A:B.',
+      tip: 'Баланси карток Monobank оновлюються автоматично раз на 15 хвилин — їх руками правити не треба.' },
+    { id: 'payments', title: 'Платежі', h: 'Платежі — регулярні рахунки (09_payments.gs)',
+      p: 'Контроль комуналки, підписок, оренди. Таблиця сама звіряє оплати з «Транзакціями».',
       li: [
-        'Валюта (₴ / $ / €): переводить Головну й Рахунки за актуальним курсом Monobank.',
-        'Кольорові теми: 7 готових наборів + режим «Власні кольори» + світла/темна/за часом доби.',
-        'Сповіщення на пошту: один ранковий дайджест у вибраний час + миттєві алерти для важливого (ліміт, мало грошей, прострочений платіж, велика витрата). У листах немає сум і імен.',
-        'Бекап: 1-го числа о 03:00 скрипт сам зберігає .xlsx-копію в папку Google Диска «Finance backup» (тримає до 3 файлів).'
+        'A (Назва), B (Сума), C (День місяця), D (Період: Щомісяця / Щокварталу / Щороку) — вводиш вручну або прилітає з галочки R у «Транзакціях».',
+        'E (Нагадування) — вибираєш «Пошта», «Календар» (додає повторювану подію в Google Calendar «Finance» без суми) або «Ні».',
+        'G (Ключ пошуку) — слово, за яким формула шукає оплату в «Транзакціях» (з допуском ±25% по сумі); якщо порожньо, бере назву з A.',
+        'K (галочка «Скасовано») — вимикає платіж: він стає сірим і перестає рахуватись у місячній сумі B3.'
       ],
-      tip: 'Порада: меню «💰 Фінанси → Зробити бекап зараз» дозволяє зберегти резервну копію в будь-який момент.' },
-    { id: 'link', title: '7. Як змінити посилання шаблону', h: 'Якщо файл шаблону переїде на новий URL',
-      p: 'Цей лендінг можна оновлювати за 10 секунд без знання коду.',
+      tip: 'Колонки F (Статус), H (Остання оплата) і I (Наступна дата) рахуються живими формулами самі.' },
+    { id: 'goals', title: 'Цілі та Інвестиції', h: 'Цілі (05_checkboxes.gs) та Інвестиції (13_investments.gs)',
+      p: 'Дві вкладки для накопичень і портфеля активів.',
       li: [
-        'Тимчасово для себе: просто встав нове посилання у поле вгорі сторінки — браузер запам’ятає його автоматично.',
-        'Поділитись конкретною версією: додай у кінець адреси сайту ?sheet=<ID_таблиці> — поле підставиться само.',
-        'Назавжди для всіх: відкрий файл architecture-data.js на GitHub, натисни олівець ✏️, заміни рядок templateUrl і натисни Commit changes.'
+        'Цілі → A (Назва): щойно впишеш назву, goStart_ автоматично поставить сьогоднішню дату в колонку G («Старт»).',
+        'Цілі → B (Цільова сума), C (Банка або рахунок зі списку), H (Дедлайн — необов’язково): баланс D, прогрес-бар J і темп на місяць I рахуються самі.',
+        'Інвестиції → A (Назва), B (Тип: ОВДП / Фонд / Депозит / Акції / Інше), C (Ключове слово для пошуку в «Транзакціях»).',
+        'Інвестиції → F (Поточна вартість): заповнюється вручну, якщо ринкова ціна відрізняється від «Вкладено − Виплати». Загальна сума B5 йде на Головну (B14).'
       ],
-      tip: 'Порада: у цьому ж файлі architecture-data.js лежать усі вузли, зв’язки та формули для 2D і 3D мап.' }
+      tip: 'Дедлайни Цілей та погашення ОВДП автоматично потрапляють у Google Calendar «Finance» без сум.' },
+    { id: 'year', title: 'Звіт за рік', h: 'Звіт за рік — порівняння 2 років (05_checkboxes.gs)',
+      p: 'Аналітика по місяцях, категоріях і переказах людям. Наслідує вибраний на Головній рахунок (B4).',
+      li: [
+        'B3 (Основний рік) — вибираєш рік зі списку; hiCompare_ сам показує або ховає колонки порівняння, якщо за інший рік є дані.',
+        'D3 (Рік для порівняння) — вибираєш другий рік, щоб побачити різницю по кожному місяцю й категорії.'
+      ],
+      tip: 'Усі 74 формули на вкладці читають колонку O із «Транзакцій», тож фільтр рахунку на Головній діє і тут.' },
+    { id: 'settings', title: 'Налаштування', h: 'Налаштування — що запускає кожна клітинка (05_checkboxes.gs)',
+      p: 'Пульт керування в колонках A:B. Приховані колонки E:H містять живі списки — не чіпай їх.',
+      li: [
+        'B9 — місячний ліміт витрат (показує % на Головній і тригерить алерт).',
+        'B12–B20 — режими сповіщень на пошту («Одразу» / «У звіті» / «Вимкнено») та пороги великої витрати (B15) і малого залишку (B17).',
+        'B21 (Час ранкового звіту) — onEditInstalled одразу переставляє щоденний тригер paymentsDaily на обрану годину.',
+        'B25 (Мова) — Автоматично / Українська / English.',
+        'B26 (Основна валюта ₴ / $ / €) — currencyChanged_ миттєво переводить Головну й Рахунки за курсом Monobank.',
+        'B27:B28 (Тема і режим) — onEditInstalled запускає applyTheme_ і перефарбовує всю таблицю; при виборі «Власна» з’являються B29:B31 (3 кольори).'
+      ],
+      tip: 'Якщо коли-небудь зміниться посилання на файл шаблону — встав нове у вікно вгорі цього лендінгу або зміни 1 рядок templateUrl в architecture-data.js на GitHub.' }
   ],
   en: [
-    { id: 'start', title: '1. First launch', h: 'First launch & connecting Monobank',
-      p: 'Everything runs inside your own Google Drive — no third-party servers.',
+    { id: 'menu', title: 'Menu «💰 Finance»', h: 'Top Menu «💰 Finance» (02_menu.gs)',
+      p: 'Appears in the Google Sheets menu bar on open. Menu language follows your Google account.',
       li: [
-        'Click "Copy Spreadsheet to My Google Drive" at the top of this page to create your private copy.',
-        'Open api.monobank.ua, scan the QR code in the Monobank app, and copy your read-only personal token.',
-        'In your copy, open "💰 Finance → Connect Monobank", approve Google permissions once, and paste the token.',
-        'Due to Monobank rate limits (1 request/min), statement history loads smoothly in the background — you can close the tab.'
+        '"Sync Monobank" — runs syncMonobank immediately (balances, FX rates, 1 statement account).',
+        '"Settings panel" — opens the quick sidebar.',
+        '"Categories" / "Rules" — reveals the hidden service tab; onSelectionChange automatically hides it again as soon as you switch tabs.',
+        '"Connect Monobank" — asks for your read-only api.monobank.ua token and installs background triggers.',
+        '"Sync payments calendar" / "Test notifications" — manual calendar sync & email test.',
+        '"Recategorize" — re-applies rules to older transactions (skips rows marked "Edited manually").',
+        '"Update layout" — applies the latest layout & theme upgrades.',
+        '"Backup now" — exports an .xlsx copy into your Drive "Finance backup" folder immediately.'
       ],
-      tip: 'Tip: demo data is shown before connecting. Once connected, it is replaced with your real accounts.' },
-    { id: 'home', title: '2. Home dashboard', h: 'Home — your daily view',
-      p: 'Designed in two columns (A and B) so it fits cleanly on a phone without horizontal scrolling.',
+      tip: 'Hidden service tabs (Categories, Rules, Accounts (data)) stay out of your way and auto-hide when you leave them.' },
+    { id: 'home', title: 'Home', h: 'Home — clickable controls (05_checkboxes.gs)',
+      p: 'Two-column mobile layout (A & B). Yellow cells = pickers, blue links = tab navigation.',
       li: [
-        'Yellow cells are interactive pickers: Month (B3), Account (B4), and Category close-up (B66).',
-        'Blue links jump straight to Cash, Accounts, Transactions, Payments, and Annual Report.',
-        'The monthly flow block tracks starting balance, income (FOP & personal), taxes, spending, savings, and ending balance.',
-        'Below: top-10 spending categories and a category close-up showing top-5 payees.'
+        'B3 (Month) — pick any month; homePicked_ recalculates every block and hides empty rows.',
+        'B4 (Account) — pick "All accounts" or one card; automatically filters Transactions, updates Annual Report, and marks the account in Accounts.',
+        'B66 (Category close-up) — shows operation count, share, and top-5 payees for that category.',
+        'Blue links: B1 ("💵 Cash →"), B10 ("Accounts →"), B18 & B65 ("Transactions →"), B36 & A38 ("Payments →"), B40 ("Annual Report →").'
       ],
-      tip: 'Tip: pick any single account in B4 — Home, Transactions, and Annual Report filter to that account automatically.' },
-    { id: 'tx', title: '3. Transactions & rules', h: 'Transactions & auto-categorization',
-      p: 'All Monobank, Cash, and manual account operations land in one master ledger.',
+      tip: 'Only yellow cells B3, B4, B66 are edited here — all 119 other metrics are live formulas.' },
+    { id: 'tx', title: 'Transactions', h: 'Transactions — edits & checkboxes (08_demo.gs)',
+      p: 'Master ledger for Monobank, Cash, and manual accounts. learnCategory_ listens to 3 columns:',
       li: [
-        'Editing Category (col H) updates only that single row.',
-        'Checking "For all similar" (col P) saves a rule into the hidden Rules tab so future matching transactions auto-categorize.',
-        'Checking "Recurring payment" (col R) adds the bill to the Payments tab.',
-        'Columns G (UAH amount), I (type), J (month), and O are live ARRAYFORMULA columns — never overwrite them.'
+        'Col H (Category) — changes just that row and sets col Q ("Edited manually") to TRUE so rules will not overwrite it.',
+        'Col P ("For all similar" checkbox) — ticking it saves a new rule in Rules, recategorizes matching rows, and unchecks itself.',
+        'Col R ("Recurring payment" checkbox) — ticking it runs payFromTx_ and adds the bill to Payments with name, amount, and day.',
+        'Cols G (UAH), I (type), J (month), O (selected account) — 4 protected ARRAYFORMULA columns in row 2.'
       ],
-      tip: 'Tip: transfers to people count as spending under their own category; taxes stay on a separate row.' },
-    { id: 'cash', title: '4. Cash on phone', h: 'Fast mobile cash logging',
-      p: 'The Cash tab is built for quick entry inside the Google Sheets mobile app.',
+      tip: 'Recurring payments are never auto-guessed — only added when you tick col R or type them in Payments.' },
+    { id: 'cash', title: 'Cash', h: 'Cash — mobile quick-entry form (18_cash.gs)',
+      p: 'Rows 1–10 stay frozen on screen. Every action mirrors to Transactions via cashEdited_.',
       li: [
-        'A frozen form sits at the top: enter amount (no minus needed), pick category, dictate a note, and tick "Save".',
-        'Tick "Income" before saving if you received cash.',
-        'Every row mirrors into Transactions under the "Cash" account. Edits and deletions stay in sync.',
-        'Leaving category blank assigns "Unsorted" — a counter at the top reminds you to categorize later.'
+        'C7 (Amount) — enter a positive number (no minus needed).',
+        'C8 (Category) — pick from list (defaults to "Unsorted").',
+        'C9 (Note) — short note (voice dictation works great on mobile).',
+        'A10 ("Income" checkbox) — tick only for cash income.',
+        'C10 ("Save" checkbox) — stamps date/time, inserts at row 13, mirrors into Transactions under "Cash", and clears the form.',
+        'Rows 13+ (A–D) — editing or clearing any row updates or removes its entry in Transactions.',
+        'D1 ("← Home") — jump back to Home.'
       ],
-      tip: 'Tip: set your starting wallet cash balance once on the Accounts tab.' },
-    { id: 'bills', title: '5. Bills, goals & investments', h: 'Recurring payments, goals & investments',
-      p: 'Dedicated trackers that automatically reconcile with your transactions and jars.',
+      tip: 'Top cells D2–D5 live-calculate cash balance, monthly spent/income, and count of "Unsorted" entries.' },
+    { id: 'accounts', title: 'Accounts', h: 'Accounts — manual entries & balances (16_manual.gs)',
+      p: 'Clean view of cards, FOP, jars, and manual accounts (cash, other banks). Handled by avEdited_.',
       li: [
-        'Payments: added only by you (col R in Transactions or manually). Formulas match actual payments within ±25% and compute status.',
-        'Goals: link a goal to a jar or account to track progress and monthly pace. Deadlines are optional.',
-        'Investments: contributions and payouts pull from Transactions by keyword; update current market value manually (feeds Home).'
+        'B4 (Account) — pick an existing account or type a brand-new name to create a manual account automatically.',
+        'B5 (Amount), B6 (Category), B7 (Note) — manual operation fields (negative for spending).',
+        'B8 ("Add" checkbox) — manualAdd_ writes the row into Transactions, updates balances, and clears the form.',
+        'Accounts list (rows 10+, col B) — for manual accounts, edit the starting balance directly in col B.',
+        'Blue links: B3 ("Transactions →") and "← Home".'
       ],
-      tip: 'Tip: choose "Calendar" reminder in Payments to create amount-free recurring events in the "Finance" Google Calendar.' },
-    { id: 'settings', title: '6. Settings, email & backup', h: 'Control panel, themes & backups',
-      p: 'All preferences live on the Settings tab in columns A:B.',
+      tip: 'Monobank card balances refresh automatically every 15 minutes — no manual edits needed.' },
+    { id: 'payments', title: 'Payments', h: 'Payments — recurring bills (09_payments.gs)',
+      p: 'Track utilities, subscriptions, and rent. Formulas match real payments from Transactions.',
       li: [
-        'Display currency (₴ / $ / €): converts Home and Accounts using live Monobank FX rates.',
-        'Color themes: 7 designer palettes + Custom 3-color mode + Light / Dark / Time-of-day.',
-        'Email alerts: one morning digest + urgent alerts (limit, low cash, overdue bill, large expense) with zero amounts or names.',
-        'Backup: on the 1st at 03:00 an .xlsx copy is saved to "Finance backup" on Drive (keeps up to 3 files).'
+        'A (Name), B (Amount), C (Day of month), D (Period: Monthly / Quarterly / Yearly).',
+        'E (Reminder) — choose "Email", "Calendar" (creates recurring amount-free events in "Finance" calendar), or "None".',
+        'G (Match keyword) — keyword searched in Transactions (within ±25% amount); defaults to A if empty.',
+        'K ("Cancelled" checkbox) — greys out the row and excludes it from monthly total B3.'
       ],
-      tip: 'Tip: run "💰 Finance → Backup now" anytime to trigger an immediate .xlsx backup.' },
-    { id: 'link', title: '7. Updating the template link', h: 'If the template file URL ever changes',
-      p: 'Updating this landing page takes 10 seconds with zero coding.',
+      tip: 'Status (F), last paid date (H), and next due date (I) are all live formulas.' },
+    { id: 'goals', title: 'Goals & Investments', h: 'Goals (05_checkboxes.gs) & Investments (13_investments.gs)',
+      p: 'Two trackers for savings targets and investment holdings.',
       li: [
-        'Just for yourself: paste the new URL into the input box at the top — your browser remembers it.',
-        'Share a specific file: append ?sheet=<SPREADSHEET_ID> to this page URL.',
-        'For everyone permanently: open architecture-data.js on GitHub, click ✏️ Edit, replace templateUrl, and commit.'
+        'Goals → A (Name): typing a name triggers goStart_ to stamp today’s date in col G ("Start").',
+        'Goals → B (Target), C (Linked jar/account), H (Optional deadline): balance D, progress bar J, and monthly pace I auto-calculate.',
+        'Investments → A (Name), B (Type), C (Keyword matched in Transactions for contributions & payouts).',
+        'Investments → F (Current value): enter manually if market price differs from net contributions. Total B5 feeds Home B14.'
       ],
-      tip: 'Tip: architecture-data.js also stores every node, wire, and formula for the 2D and 3D maps.' }
+      tip: 'Goal deadlines and bond maturities sync to the "Finance" Google Calendar without amounts.' },
+    { id: 'year', title: 'Annual Report', h: 'Annual Report — 2-year comparison (05_checkboxes.gs)',
+      p: 'Monthly, category, and people transfer breakdown. Follows the account selected on Home (B4).',
+      li: [
+        'B3 (Primary year) — triggers hiCompare_ to show or hide comparison columns automatically.',
+        'D3 (Comparison year) — pick any other year with transactions to see exact deltas.'
+      ],
+      tip: 'All 74 formulas read col O of Transactions, so the Home account filter applies here too.' },
+    { id: 'settings', title: 'Settings', h: 'Settings — what every cell triggers (05_checkboxes.gs)',
+      p: 'Control panel in columns A:B. Hidden columns E:H hold live reference lists — do not overwrite them.',
+      li: [
+        'B9 — monthly spending limit (shows % on Home and triggers alerts).',
+        'B12–B20 — email alert modes ("Immediate" / "Digest" / "Off") plus large-expense (B15) and low-balance (B17) thresholds.',
+        'B21 (Morning report hour) — onEditInstalled immediately reschedules the daily paymentsDaily trigger.',
+        'B25 (Language) — Auto / Ukrainian / English.',
+        'B26 (Main currency ₴ / $ / €) — currencyChanged_ reformats Home and Accounts at live Monobank FX.',
+        'B27:B28 (Theme & mode) — onEditInstalled runs applyTheme_ to recolor the workbook; "Custom" reveals B29:B31 (3 colors).'
+      ],
+      tip: 'If the template file URL ever changes, paste the new one at the top of this page or edit templateUrl in architecture-data.js on GitHub.' }
   ]
 };
 
-let activeDocId = 'start';
+let activeDocId = 'menu';
 function renderDocsModal() {
   const list = DOCS[lang];
   const cur = list.find(d => d.id === activeDocId) || list[0];
