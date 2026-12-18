@@ -26,13 +26,21 @@
     line-height: 1.6;
     overflow-x: hidden;
   }
-  /* Calm lo-fi breathing ambient background */
+  /* Calm lo-fi breathing ambient background + Antigravity interactive particles */
   .ambient {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 0;
     overflow: hidden;
+  }
+  #bg-fx {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
   }
   .orb {
     position: absolute;
@@ -405,6 +413,7 @@
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
   <div class="orb orb-3"></div>
+  <canvas id="bg-fx"></canvas>
 </div>
 
 <nav>
@@ -444,7 +453,10 @@
       </div>
       <div class="copy-status" id="copy-status">
         <span id="copy-status-txt"></span>
-        <button class="link-reset" id="btn-reset-url">Стандартне посилання</button>
+        <span style="display:inline-flex;gap:10px;align-items:center">
+          <a class="link-reset" id="btn-open-sheet" href="#" target="_blank" rel="noopener">Відкрити таблицю ↗</a>
+          <button class="link-reset" id="btn-reset-url" style="display:none">Скинути</button>
+        </span>
       </div>
       <button class="btn btn-primary copy-btn-full" id="btn-copy-sheet">Скопіювати таблицю собі в Google Диск →</button>
     </div>
@@ -667,17 +679,27 @@ urlInput.value = sheetParamId
 
 function updateCopyStatus() {
   const id = extractSheetId(urlInput.value);
+  const defaultId = extractSheetId(DEFAULT_URL);
   const st = document.getElementById('copy-status');
   const txt = document.getElementById('copy-status-txt');
   const btn = document.getElementById('btn-copy-sheet');
+  const openLink = document.getElementById('btn-open-sheet');
+  const resetBtn = document.getElementById('btn-reset-url');
+  openLink.textContent = lang === 'uk' ? 'Відкрити таблицю ↗' : 'Open sheet ↗';
+  resetBtn.textContent = lang === 'uk' ? 'Скинути' : 'Reset';
+  resetBtn.style.display = (id && id !== defaultId) || !id ? 'inline' : 'none';
   if (id) {
     st.classList.remove('err');
     txt.textContent = T[lang].urlOk(id);
+    openLink.href = `https://docs.google.com/spreadsheets/d/${id}/edit`;
+    openLink.style.display = 'inline';
     btn.disabled = false;
     btn.style.opacity = '1';
   } else {
     st.classList.add('err');
     txt.textContent = T[lang].urlBad;
+    openLink.href = DEFAULT_URL;
+    openLink.style.display = 'inline';
     btn.disabled = true;
     btn.style.opacity = '0.55';
   }
@@ -1086,6 +1108,151 @@ document.getElementById('btn-lang').addEventListener('click', () => {
 });
 
 renderAll();
+
+// Antigravity-style calm lo-fi zero-gravity particle field
+(function initAntigravityBg() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.getElementById('bg-fx');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const COLORS = ['#89b4d8', '#b4a7d6', '#8ec0a9', '#d9a46f'];
+  let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let pts = [], ripples = [];
+  const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(95, Math.max(42, Math.round((W * H) / 18500)));
+    if (pts.length !== count) {
+      pts = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: (Math.random() - 0.5) * 0.22 - 0.05, // subtle upward zero-gravity drift
+        r: 1.1 + Math.random() * 1.8,
+        col: COLORS[i % COLORS.length],
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  window.addEventListener('mousemove', e => {
+    mouse.tx = e.clientX; mouse.ty = e.clientY; mouse.active = true;
+  }, { passive: true });
+  window.addEventListener('mouseleave', () => { mouse.active = false; });
+  window.addEventListener('click', e => {
+    ripples.push({ x: e.clientX, y: e.clientY, r: 6, max: 190, alpha: 0.28 });
+  }, { passive: true });
+
+  let tick = 0;
+  function frame() {
+    tick += 0.012;
+    if (mouse.active) {
+      if (mouse.x < -1000) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
+      mouse.x += (mouse.tx - mouse.x) * 0.09;
+      mouse.y += (mouse.ty - mouse.y) * 0.09;
+    }
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Soft lo-fi cursor halo
+    if (mouse.active) {
+      const halo = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 210);
+      halo.addColorStop(0, 'rgba(137, 180, 216, 0.08)');
+      halo.addColorStop(1, 'rgba(137, 180, 216, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(mouse.x, mouse.y, 210, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Gentle click ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 2.1;
+      rp.alpha *= 0.965;
+      if (rp.alpha < 0.01 || rp.r > rp.max) { ripples.splice(i, 1); continue; }
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(142, 192, 169, ${rp.alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    // Update & draw particles
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      // Anti-gravity gentle repulsion around cursor
+      if (mouse.active) {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 24000 && d2 > 4) {
+          const d = Math.sqrt(d2);
+          const force = (1 - d / 155) * 0.045;
+          p.vx += (dx / d) * force;
+          p.vy += (dy / d) * force;
+        }
+      }
+      // Subtle ripple push
+      for (let k = 0; k < ripples.length; k++) {
+        const rp = ripples[k];
+        const dx = p.x - rp.x, dy = p.y - rp.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (Math.abs(d - rp.r) < 18 && d > 1) {
+          p.vx += (dx / d) * 0.06;
+          p.vy += (dy / d) * 0.06;
+        }
+      }
+      // Smooth velocity damping back to calm float
+      p.vx *= 0.985;
+      p.vy = p.vy * 0.985 - 0.0012;
+      p.x += p.vx + Math.sin(tick + p.phase) * 0.08;
+      p.y += p.vy + Math.cos(tick * 0.8 + p.phase) * 0.06;
+
+      if (p.x < -12) p.x = W + 12;
+      if (p.x > W + 12) p.x = -12;
+      if (p.y < -12) p.y = H + 12;
+      if (p.y > H + 12) p.y = -12;
+
+      const glowA = 0.32 + 0.18 * Math.sin(tick * 1.4 + p.phase);
+      ctx.globalAlpha = glowA;
+      ctx.fillStyle = p.col;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle constellation lines only near cursor + nearest neighbors
+    ctx.lineWidth = 0.85;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      if (mouse.active) {
+        const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+        if (md < 175) {
+          ctx.globalAlpha = (1 - md / 175) * 0.26;
+          ctx.strokeStyle = a.col;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+      for (let j = i + 1; j < pts.length; j++) {
+        const b = pts[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 105) {
+          ctx.globalAlpha = (1 - d / 105) * 0.12;
+          ctx.strokeStyle = '#89b4d8';
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
 </script>
 </body>
 </html>
