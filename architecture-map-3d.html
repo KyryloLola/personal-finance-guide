@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Finance with Monobank — 3D Architecture Map (Lo-Fi)</title>
+<style>
+  :root {
+    --bg: #11141e;
+    --panel: #181c29;
+    --card: #1f2435;
+    --border: #2b3247;
+    --text: #ece7de;
+    --muted: #9b978e;
+    --formula: #89b4d8;
+    --script: #d9a46f;
+    --nav: #8ec0a9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: radial-gradient(circle at 46% 38%, #1c2235 0%, #11141e 72%);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(24, 28, 41, 0.94);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  body.embed header { padding: 8px 12px; }
+  body.embed .title-wrap { display: none; }
+  .title-wrap { display: flex; align-items: center; gap: 10px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b4a7d6; box-shadow: 0 0 12px rgba(180, 167, 214, 0.55); }
+  h1 { font-size: 14.5px; font-weight: 600; }
+  .sub { font-size: 11.5px; color: var(--muted); }
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, a.btn-link {
+    background: #1f2435;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.28s ease;
+  }
+  button:hover, a.btn-link:hover { border-color: #556184; background: #262c40; }
+  button.active { background: #2b334b; border-color: var(--formula); color: #fff; }
+  .swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .main { flex: 1; display: flex; position: relative; overflow: hidden; min-height: 0; }
+  .stage { flex: 1; min-width: 0; position: relative; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  aside {
+    flex: 0 0 360px;
+    width: 360px;
+    background: rgba(24, 28, 41, 0.96);
+    border-left: 1px solid var(--border);
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 5;
+  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; }
+  .card h2 { font-size: 15px; margin-bottom: 4px; color: #f6f2ea; }
+  .sec { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; margin-bottom: 7px; }
+  .desc { font-size: 12.5px; line-height: 1.55; color: #d6d1c8; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .wire-list, .fx-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .wire-item {
+    font-size: 12px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(17, 20, 30, 0.7);
+    border-left: 3px solid var(--formula);
+    cursor: pointer;
+    transition: background 0.25s ease;
+  }
+  .wire-item:hover { background: rgba(42, 49, 71, 0.9); }
+  .wire-item.script { border-left-color: var(--script); }
+  .wire-item.nav { border-left-color: var(--nav); }
+  .wire-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fx-item { background: rgba(17, 20, 30, 0.72); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+  .fx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .fx-cell { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--script); font-weight: 600; }
+  .fx-copy { font-size: 10.5px; padding: 2px 7px; border-radius: 6px; }
+  .fx-desc { font-size: 11.5px; color: #d6d1c8; margin-bottom: 6px; line-height: 1.4; }
+  .fx-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; color: #b7d3ea; background: #12151f;
+    padding: 6px 8px; border-radius: 6px; word-break: break-all; line-height: 1.45; user-select: text;
+  }
+  .hud {
+    position: absolute; left: 14px; bottom: 14px;
+    background: rgba(24, 28, 41, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11.5px; color: var(--muted);
+    display: flex; gap: 14px; pointer-events: none;
+    backdrop-filter: blur(8px);
+  }
+  .hud span { display: inline-flex; align-items: center; gap: 6px; }
+  @media (max-width: 900px) {
+    aside { width: 100%; flex: 0 0 auto; height: 40vh; border-left: none; border-top: 1px solid var(--border); }
+    .main { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-wrap">
+    <span class="dot"></span>
+    <div>
+      <h1 id="hdr-title">Personal Finance with Monobank — 3D-мапа (Lo-Fi)</h1>
+      <div class="sub" id="hdr-sub">Плавне обертання мишкою · Колесо = зум · Клік по вузлу = формули й потоки</div>
+    </div>
+  </div>
+  <div class="controls">
+    <a class="btn-link" href="./index.html" id="btn-home">← Гід</a>
+    <button class="active" data-filter="all" id="btn-all">Усі потоки</button>
+    <button data-filter="formula" id="btn-formula"><span class="swatch" style="background:var(--formula)"></span>Формули</button>
+    <button data-filter="script" id="btn-script"><span class="swatch" style="background:var(--script)"></span>Apps Script</button>
+    <button data-filter="nav" id="btn-nav"><span class="swatch" style="background:var(--nav)"></span>Навігація</button>
+    <button id="btn-orbit" class="active">⟳ Спокійне обертання</button>
+    <button id="btn-reset">⟲ Скинути</button>
+    <button id="btn-lang">UA / EN</button>
+  </div>
+</header>
+
+<div class="main">
+  <div class="stage">
+    <canvas id="c"></canvas>
+    <div class="hud">
+      <span><i class="swatch" style="background:#89b4d8"></i> <b id="l0">1. Входи</b></span>
+      <span><i class="swatch" style="background:#b4a7d6"></i> <b id="l1">2. Ядро</b></span>
+      <span><i class="swatch" style="background:#8ec0a9"></i> <b id="l2">3. Екрани</b></span>
+      <span><i class="swatch" style="background:#d9a46f"></i> <b id="l3">4. Виходи</b></span>
+    </div>
+  </div>
+  <aside id="inspector"></aside>
+</div>
+
+<script src="./architecture-data.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+if (params.get('embed') === '1') document.body.classList.add('embed');
+let lang = params.get('lang') === 'en' ? 'en' : 'uk';
+let filter = 'all';
+let selectedId = params.get('node') || null;
+let hoverId = null;
+let autoOrbit = true;
+
+// Smooth damped camera state (lo-fi calm)
+let yaw = -0.58, targetYaw = -0.58;
+let pitch = 0.40, targetPitch = 0.40;
+let dist = 940, targetDist = 940;
+
+const UI = {
+  uk: {
+    home: '← Гід',
+    title: 'Personal Finance with Monobank — 3D-мапа (Lo-Fi)',
+    sub: 'Плавне обертання мишкою · Колесо = зум · Клік по вузлу = формули й потоки',
+    all: 'Усі потоки', formula: 'Формули', script: 'Apps Script', nav: 'Навігація',
+    orbit: '⟳ Спокійне обертання', reset: '⟲ Скинути',
+    layers: ['1. Входи', '2. Ядро', '3. Екрани', '4. Виходи'],
+    emptyTitle: '4-рівнева 3D-плата',
+    emptyHint: 'Спокійно обертай модель мишкою та клікай на вузол, щоб заглибитись до точних формул. М’які світлячки показують рух даних: блакитні — формули, персикові — Apps Script, шавлійні — навігація.',
+    formulas: 'Ключові формули та функції', copy: 'Копіювати', copied: 'Скопійовано',
+    incoming: 'Входи (звідки отримує)', outgoing: 'Виходи (куди віддає)', role: 'Призначення', none: 'Немає зв’язків'
+  },
+  en: {
+    home: '← Guide',
+    title: 'Personal Finance with Monobank — 3D Map (Lo-Fi)',
+    sub: 'Smooth drag = orbit · Scroll = zoom · Click node = formulas & flows',
+    all: 'All flows', formula: 'Formulas', script: 'Apps Script', nav: 'Links',
+    orbit: '⟳ Gentle orbit', reset: '⟲ Reset',
+    layers: ['1. Entry', '2. Core', '3. Views', '4. Outputs'],
+    emptyTitle: '4-Layer 3D Circuit',
+    emptyHint: 'Gently orbit the board and click any node to drill down to exact formulas. Soft floating motes show real data paths: blue = formulas, peach = Apps Script, sage = navigation.',
+    formulas: 'Key formulas & functions', copy: 'Copy', copied: 'Copied',
+    incoming: 'Incoming flows', outgoing: 'Outgoing flows', role: 'Role', none: 'No flows'
+  }
+};
+
+const LAYERS = [
+  { y: -205, color: '#89b4d8' },
+  { y: -68,  color: '#b4a7d6' },
+  { y: 78,   color: '#8ec0a9' },
+  { y: 215,  color: '#d9a46f' }
+];
+
+const TYPE_MAP = { f: 'formula', s: 'script', n: 'nav', d: 'dropdown' };
+const NODES = window.ARCH_DATA.nodes.map(([id, layer, k, x2, y2, x, z, uN, eN, uS, eS, uM, eM, uA, eA]) => ({
+  id, layer, x, z, color: LAYERS[layer].color,
+  r: (id === 'TX' || id === 'HM') ? 22 : (k === 'e' ? 17 : 15),
+  uk: { name: uN, role: uA },
+  en: { name: eN, role: eA }
+}));
+const EDGES = window.ARCH_DATA.edges
+  .filter(([, , t]) => t !== 'd')
+  .map(([from, to, t, uk, en]) => ({ from, to, type: TYPE_MAP[t] || 'formula', uk, en }));
+const FORMULAS = window.ARCH_DATA.formulas || {};
+const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+const EDGE_COLOR = { formula: '#89b4d8', script: '#d9a46f', nav: '#8ec0a9' };
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, dpr = window.devicePixelRatio || 1;
+let projected = [];
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  W = rect.width; H = rect.height;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function project(x, y, z) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const x1 = x * cy - z * sy;
+  const z1 = x * sy + z * cy;
+  const y2 = y * cp - z1 * sp;
+  const z2 = y * sp + z1 * cp;
+  const fov = 780;
+  const s = fov / (fov + z2 + dist * 0.42);
+  return { sx: W / 2 + x1 * s, sy: H / 2 + y2 * s, s, z: z2 };
+}
+
+function drawPlate(layerIdx) {
+  const l = LAYERS[layerIdx];
+  const halfX = 275, halfZ = 155;
+  const pts = [
+    project(-halfX, l.y, -halfZ),
+    project(halfX,  l.y, -halfZ),
+    project(halfX,  l.y,  halfZ),
+    project(-halfX, l.y,  halfZ)
+  ];
+  ctx.save();
+  ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy));
+  ctx.closePath();
+  ctx.fillStyle = l.color + '0c';
+  ctx.fill();
+  ctx.strokeStyle = l.color + '3a';
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+
+  ctx.strokeStyle = l.color + '14';
+  ctx.lineWidth = 1;
+  for (let gx = -200; gx <= 200; gx += 100) {
+    const a = project(gx, l.y, -halfZ), b = project(gx, l.y, halfZ);
+    ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+  }
+  const lp = project(-halfX + 12, l.y, halfZ - 12);
+  ctx.fillStyle = l.color + 'bb';
+  ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText(UI[lang].layers[layerIdx].toUpperCase(), lp.sx, lp.sy);
+  ctx.restore();
+}
+
+let tClock = 0;
+function loop() {
+  // Calm lo-fi tempo & smooth camera damping
+  tClock += 0.0028;
+  if (autoOrbit && !dragging) targetYaw += 0.00055;
+  yaw += (targetYaw - yaw) * 0.075;
+  pitch += (targetPitch - pitch) * 0.075;
+  dist += (targetDist - dist) * 0.09;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const plateOrder = [0, 1, 2, 3].sort((a, b) => project(0, LAYERS[b].y, 0).z - project(0, LAYERS[a].y, 0).z);
+  plateOrder.forEach(drawPlate);
+
+  const visibleEdges = EDGES.filter(e => filter === 'all' || e.type === filter);
+  const focusId = selectedId || hoverId;
+  const connected = new Set();
+  if (focusId) {
+    connected.add(focusId);
+    visibleEdges.forEach(e => { if (e.from === focusId || e.to === focusId) { connected.add(e.from); connected.add(e.to); } });
+  }
+
+  visibleEdges.forEach((e, idx) => {
+    const a = nodeMap[e.from], b = nodeMap[e.to];
+    const p1 = project(a.x, LAYERS[a.layer].y, a.z);
+    const p2 = project(b.x, LAYERS[b.layer].y, b.z);
+    const midY = (LAYERS[a.layer].y + LAYERS[b.layer].y) / 2 - (a.layer === b.layer ? 34 : 0);
+    const pm = project((a.x + b.x) / 2, midY, (a.z + b.z) / 2);
+
+    const isHit = focusId && (e.from === focusId || e.to === focusId);
+    const alpha = focusId ? (isHit ? 0.88 : 0.06) : 0.28;
+    const col = EDGE_COLOR[e.type];
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(p1.sx, p1.sy);
+    ctx.quadraticCurveTo(pm.sx, pm.sy, p2.sx, p2.sy);
+    ctx.strokeStyle = col;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = isHit ? 2.2 : 1.15;
+    if (e.type === 'script') ctx.setLineDash([5, 5]);
+    else if (e.type === 'nav') ctx.setLineDash([2, 5]);
+    ctx.stroke();
+
+    // Gentle floating lo-fi light mote
+    if (!focusId || isHit) {
+      const u = (tClock * (e.type === 'script' ? 0.62 : 0.42) + idx * 0.23) % 1;
+      const inv = 1 - u;
+      const px = inv * inv * p1.sx + 2 * inv * u * pm.sx + u * u * p2.sx;
+      const py = inv * inv * p1.sy + 2 * inv * u * pm.sy + u * u * p2.sy;
+      ctx.setLineDash([]);
+      const glow = ctx.createRadialGradient(px, py, 0, px, py, isHit ? 8 : 5.5);
+      glow.addColorStop(0, col);
+      glow.addColorStop(1, col + '00');
+      ctx.globalAlpha = isHit ? 0.9 : 0.65;
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(px, py, isHit ? 8 : 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  projected = NODES.map(n => {
+    const p = project(n.x, LAYERS[n.layer].y, n.z);
+    return { n, p, rad: n.r * p.s };
+  }).sort((a, b) => b.p.z - a.p.z);
+
+  projected.forEach(({ n, p, rad }) => {
+    const isSel = selectedId === n.id;
+    const isHov = hoverId === n.id;
+    const isDim = focusId && !connected.has(n.id);
+
+    ctx.save();
+    ctx.globalAlpha = isDim ? 0.18 : 1;
+
+    if (isSel || isHov) {
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, rad + 10, 0, Math.PI * 2);
+      ctx.fillStyle = n.color + '29';
+      ctx.fill();
+    }
+
+    const grad = ctx.createRadialGradient(p.sx - rad * 0.3, p.sy - rad * 0.3, rad * 0.1, p.sx, p.sy, rad);
+    grad.addColorStop(0, '#f6f2ea');
+    grad.addColorStop(0.32, n.color);
+    grad.addColorStop(1, '#181c29');
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, rad, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = isSel ? '#f6f2ea' : n.color;
+    ctx.lineWidth = isSel ? 2.1 : 1.1;
+    ctx.stroke();
+
+    ctx.font = `${isSel || isHov ? '600' : '500'} ${Math.max(10, Math.round(11.5 * p.s))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    const label = n[lang].name;
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(17, 20, 30, 0.78)';
+    ctx.fillRect(p.sx - tw / 2 - 5, p.sy + rad + 4, tw + 10, 17);
+    ctx.fillStyle = '#ece7de';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, p.sx, p.sy + rad + 16);
+    ctx.restore();
+  });
+
+  requestAnimationFrame(loop);
+}
+
+let dragging = false, moved = false, lx = 0, ly = 0;
+function hitTest(mx, my) {
+  for (let i = projected.length - 1; i >= 0; i--) {
+    const { n, p, rad } = projected[i];
+    const dx = mx - p.sx, dy = my - p.sy;
+    if (dx * dx + dy * dy <= (rad + 8) * (rad + 8)) return n.id;
+  }
+  return null;
+}
+
+canvas.addEventListener('mousedown', e => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; });
+window.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  if (dragging) {
+    const dx = e.clientX - lx, dy = e.clientY - ly;
+    if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+    targetYaw += dx * 0.0055;
+    targetPitch = Math.max(-1.05, Math.min(1.05, targetPitch + dy * 0.0055));
+    lx = e.clientX; ly = e.clientY;
+  } else {
+    hoverId = hitTest(mx, my);
+    canvas.style.cursor = hoverId ? 'pointer' : 'grab';
+  }
+});
+window.addEventListener('mouseup', e => {
+  if (dragging && !moved) {
+    const rect = canvas.getBoundingClientRect();
+    const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
+    selectedId = (hit && selectedId === hit) ? null : hit;
+    renderInspector();
+  }
+  dragging = false;
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  targetDist = Math.max(500, Math.min(1600, targetDist + e.deltaY * 0.55));
+}, { passive: false });
+
+function updateChrome() {
+  const t = UI[lang];
+  document.getElementById('btn-home').textContent = t.home;
+  document.getElementById('hdr-title').textContent = t.title;
+  document.getElementById('hdr-sub').textContent = t.sub;
+  document.getElementById('btn-all').textContent = t.all;
+  document.getElementById('btn-formula').innerHTML = `<span class="swatch" style="background:var(--formula)"></span>${t.formula}`;
+  document.getElementById('btn-script').innerHTML = `<span class="swatch" style="background:var(--script)"></span>${t.script}`;
+  document.getElementById('btn-nav').innerHTML = `<span class="swatch" style="background:var(--nav)"></span>${t.nav}`;
+  document.getElementById('btn-orbit').textContent = t.orbit;
+  document.getElementById('btn-reset').textContent = t.reset;
+  t.layers.forEach((txt, i) => document.getElementById('l' + i).textContent = txt);
+  renderInspector();
+}
+
+function renderInspector() {
+  const t = UI[lang];
+  const box = document.getElementById('inspector');
+  if (!selectedId || !nodeMap[selectedId]) {
+    box.innerHTML = `<div class="card"><h2>${t.emptyTitle}</h2><p class="hint" style="margin-top:8px">${t.emptyHint}</p></div>`;
+    return;
+  }
+  const n = nodeMap[selectedId];
+  const visEdges = EDGES.filter(e => filter === 'all' || e.type === filter);
+  const inc = visEdges.filter(e => e.to === selectedId);
+  const out = visEdges.filter(e => e.from === selectedId);
+  const fxs = FORMULAS[selectedId] || [];
+
+  const list = (arr, dir) => arr.length ? `<ul class="wire-list">` + arr.map(e => {
+    const oid = dir === 'in' ? e.from : e.to;
+    return `<li class="wire-item ${e.type}" data-jump="${oid}"><b>${dir === 'in' ? '← ' : '→ '}${nodeMap[oid][lang].name}</b><span class="wire-meta">${esc(e[lang])}</span></li>`;
+  }).join('') + `</ul>` : `<p class="hint">${t.none}</p>`;
+
+  const fxHtml = fxs.length ? `<ul class="fx-list">` + fxs.map(([cell, uE, eE, code], i) => `
+    <li class="fx-item">
+      <div class="fx-head"><span class="fx-cell">${esc(cell)}</span><button class="fx-copy" data-copy="${i}">${t.copy}</button></div>
+      <div class="fx-desc">${esc(lang === 'uk' ? uE : eE)}</div>
+      <div class="fx-code">${esc(code)}</div>
+    </li>`).join('') + `</ul>` : '';
+
+  box.innerHTML = `
+    <div class="card"><h2>${n[lang].name}</h2><p class="hint">${t.layers[n.layer]}</p></div>
+    <div class="card"><div class="sec">${t.role}</div><p class="desc">${n[lang].role}</p></div>
+    ${fxs.length ? `<div class="card"><div class="sec">${t.formulas} (${fxs.length})</div>${fxHtml}</div>` : ''}
+    <div class="card"><div class="sec">${t.incoming} (${inc.length})</div>${list(inc, 'in')}</div>
+    <div class="card"><div class="sec">${t.outgoing} (${out.length})</div>${list(out, 'out')}</div>
+  `;
+  box.querySelectorAll('[data-jump]').forEach(el => {
+    el.addEventListener('click', () => { selectedId = el.dataset.jump; renderInspector(); });
+  });
+  box.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const code = fxs[Number(btn.dataset.copy)][3];
+      navigator.clipboard && navigator.clipboard.writeText(code);
+      btn.textContent = t.copied;
+      setTimeout(() => btn.textContent = t.copy, 1200);
+    });
+  });
+}
+
+document.querySelectorAll('[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    filter = btn.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderInspector();
+  });
+});
+document.getElementById('btn-orbit').addEventListener('click', e => {
+  autoOrbit = !autoOrbit;
+  e.currentTarget.classList.toggle('active', autoOrbit);
+});
+document.getElementById('btn-reset').addEventListener('click', () => {
+  targetYaw = -0.58; targetPitch = 0.40; targetDist = 940; selectedId = null; filter = 'all';
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+  renderInspector();
+});
+document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'uk' ? 'en' : 'uk'; updateChrome(); });
+
+updateChrome();
+loop();
+</script>
+</body>
+</html>

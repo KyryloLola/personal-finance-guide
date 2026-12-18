@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Finance with Monobank — 2D Circuit Map (Lo-Fi)</title>
+<style>
+  :root {
+    --bg: #131620;
+    --bg-grid: rgba(212, 200, 184, 0.045);
+    --panel: #191d2b;
+    --card: #202536;
+    --border: #2c3348;
+    --text: #ece7de;
+    --muted: #9b978e;
+    --formula: #89b4d8;
+    --script: #d9a46f;
+    --nav: #8ec0a9;
+    --dropdown: #b4a7d6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  body.embed header { padding: 8px 12px; }
+  body.embed .title-wrap { display: none; }
+  .title-wrap { display: flex; align-items: center; gap: 10px; }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--nav);
+    box-shadow: 0 0 12px rgba(142, 192, 169, 0.55);
+  }
+  h1 { font-size: 14.5px; font-weight: 600; letter-spacing: 0.2px; }
+  .subtitle { font-size: 11.5px; color: var(--muted); }
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, a.btn-link {
+    background: #202536;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.28s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:hover, a.btn-link:hover { border-color: #556184; background: #262c40; }
+  button.active { background: #2b334b; border-color: var(--formula); color: #fff; }
+  .swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .main { flex: 1; display: flex; position: relative; overflow: hidden; min-height: 0; }
+  #canvas-wrap {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+    background-image:
+      linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+  #canvas-wrap:active { cursor: grabbing; }
+  svg { width: 100%; height: 100%; display: block; }
+  .lane-bg {
+    fill: rgba(236, 231, 222, 0.018);
+    stroke: rgba(212, 200, 184, 0.11);
+    stroke-dasharray: 5 7;
+    rx: 16;
+  }
+  .lane-title { font-size: 11.5px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; opacity: 0.85; }
+  .edge {
+    fill: none;
+    stroke-width: 1.8;
+    opacity: 0.44;
+    transition: opacity 0.35s ease, stroke-width 0.35s ease;
+  }
+  .edge.formula { stroke: var(--formula); }
+  .edge.script { stroke: var(--script); stroke-dasharray: 7 6; animation: lofi-flow 46s linear infinite; }
+  .edge.nav { stroke: var(--nav); stroke-dasharray: 2 6; stroke-width: 2; }
+  .edge.dropdown { stroke: var(--dropdown); stroke-dasharray: 4 4; }
+  .edge.dim { opacity: 0.05; }
+  .edge.hi { opacity: 0.92; stroke-width: 2.7; }
+  @keyframes lofi-flow {
+    from { stroke-dashoffset: 320; }
+    to { stroke-dashoffset: 0; }
+  }
+  .node { cursor: pointer; transition: opacity 0.35s ease; }
+  .node.dim { opacity: 0.22; }
+  .node rect {
+    fill: #1b2030;
+    stroke-width: 1.4;
+    rx: 12;
+    transition: fill 0.3s ease, stroke-width 0.3s ease;
+  }
+  .node:hover rect { fill: #23293d; stroke-width: 2; }
+  .node.selected rect { fill: #272f46; stroke-width: 2.3; filter: drop-shadow(0 6px 18px rgba(137, 180, 216, 0.18)); }
+  .node-title { font-size: 13px; font-weight: 600; fill: #f2ede4; }
+  .node-sub { font-size: 10.5px; fill: #9b978e; }
+  .node-badge { font-size: 9px; font-weight: 600; letter-spacing: 0.5px; }
+  aside {
+    flex: 0 0 365px;
+    width: 365px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 5;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+  }
+  .card h2 { font-size: 15px; margin-bottom: 4px; color: #f6f2ea; }
+  .tag {
+    display: inline-block;
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(142, 192, 169, 0.16);
+    color: #b7dccb;
+    margin-bottom: 6px;
+  }
+  .tag.hidden-tab { background: rgba(217, 164, 111, 0.16); color: #e8c7a1; }
+  .tag.external { background: rgba(137, 180, 216, 0.16); color: #bed9ef; }
+  .desc { font-size: 12.5px; line-height: 1.55; color: #d6d1c8; }
+  .sec-title {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 7px;
+    font-weight: 700;
+  }
+  .wire-list, .fx-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .wire-item {
+    font-size: 12px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(19, 22, 32, 0.65);
+    border-left: 3px solid var(--formula);
+    cursor: pointer;
+    line-height: 1.35;
+    transition: background 0.25s ease;
+  }
+  .wire-item:hover { background: rgba(42, 49, 71, 0.9); }
+  .wire-item.script { border-left-color: var(--script); }
+  .wire-item.nav { border-left-color: var(--nav); }
+  .wire-item.dropdown { border-left-color: var(--dropdown); }
+  .wire-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fx-item {
+    background: rgba(19, 22, 32, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .fx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .fx-cell { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--script); font-weight: 600; }
+  .fx-copy { font-size: 10.5px; padding: 2px 7px; border-radius: 6px; }
+  .fx-desc { font-size: 11.5px; color: #d6d1c8; margin-bottom: 6px; line-height: 1.4; }
+  .fx-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: #b7d3ea;
+    background: #12151f;
+    padding: 6px 8px;
+    border-radius: 6px;
+    word-break: break-all;
+    line-height: 1.45;
+    user-select: text;
+  }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .legend {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    background: rgba(25, 29, 43, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    gap: 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    backdrop-filter: blur(8px);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  @media (max-width: 900px) {
+    aside { width: 100%; flex: 0 0 auto; height: 42vh; border-left: none; border-top: 1px solid var(--border); }
+    .main { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-wrap">
+    <span class="dot"></span>
+    <div>
+      <h1 id="hdr-title">Personal Finance with Monobank — 2D-плата</h1>
+      <div class="subtitle" id="hdr-sub">Клік по вузлу = підсвітка зв'язків і точні формули · Колесо = зум · Тягни = рух</div>
+    </div>
+  </div>
+  <div class="controls">
+    <a class="btn-link" href="./index.html" id="btn-home">← Гід</a>
+    <button class="active" data-filter="all" id="btn-all">Усі зв'язки</button>
+    <button data-filter="formula" id="btn-formula"><span class="swatch" style="background:var(--formula)"></span>Формули</button>
+    <button data-filter="script" id="btn-script"><span class="swatch" style="background:var(--script)"></span>Apps Script</button>
+    <button data-filter="nav" id="btn-nav"><span class="swatch" style="background:var(--nav)"></span>Навігація</button>
+    <button data-filter="dropdown" id="btn-dropdown"><span class="swatch" style="background:var(--dropdown)"></span>Списки</button>
+    <button id="btn-reset">⟲ Скинути</button>
+    <button id="btn-lang">UA / EN</button>
+  </div>
+</header>
+
+<div class="main">
+  <div id="canvas-wrap">
+    <svg id="svg" viewBox="0 0 1320 820">
+      <defs>
+        <marker id="arr-formula" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#89b4d8"/>
+        </marker>
+        <marker id="arr-script" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#d9a46f"/>
+        </marker>
+        <marker id="arr-nav" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#8ec0a9"/>
+        </marker>
+        <marker id="arr-dropdown" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#b4a7d6"/>
+        </marker>
+      </defs>
+      <g id="viewport">
+        <g id="lanes"></g>
+        <g id="edges"></g>
+        <g id="nodes"></g>
+      </g>
+    </svg>
+    <div class="legend" id="legend">
+      <span><i class="swatch" style="background:var(--formula)"></i> <b id="leg-f">Формули</b></span>
+      <span><i class="swatch" style="background:var(--script)"></i> <b id="leg-s">Apps Script</b></span>
+      <span><i class="swatch" style="background:var(--nav)"></i> <b id="leg-n">Лінки #gid=</b></span>
+      <span><i class="swatch" style="background:var(--dropdown)"></i> <b id="leg-d">Списки</b></span>
+    </div>
+  </div>
+  <aside id="inspector"></aside>
+</div>
+
+<script src="./architecture-data.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+if (params.get('embed') === '1') document.body.classList.add('embed');
+let lang = params.get('lang') === 'en' ? 'en' : 'uk';
+let activeFilter = 'all';
+let selectedId = params.get('node') || null;
+
+const UI = {
+  uk: {
+    home: '← Гід',
+    title: 'Personal Finance with Monobank — 2D-плата',
+    sub: "Клік по вузлу = підсвітка зв'язків і точні формули · Колесо = зум · Тягни = рух",
+    all: "Усі зв'язки", formula: 'Формули', script: 'Apps Script', nav: 'Навігація', dropdown: 'Списки',
+    reset: '⟲ Скинути',
+    lanes: ['1. ТОЧКИ ВХОДУ', '2. ЯДРО ДАНИХ', '3. ЕКРАНИ ТА ЗВІТИ', '4. ЗОВНІШНІ ВИХОДИ'],
+    emptyTitle: 'Вибери будь-який вузол на платі',
+    emptyHint: 'Клікни на вкладку або сервіс, щоб побачити її точні формули, входи, виходи і що вводиться руками.',
+    manual: 'Що вводиться руками', auto: 'Що рахується само',
+    formulas: 'Ключові формули та функції', copy: 'Копіювати', copied: 'Скопійовано',
+    incoming: 'Входи (звідки отримує)', outgoing: 'Виходи (куди віддає)',
+    none: 'Немає зв’язків за цим фільтром',
+    vis: { visible: 'Видима вкладка', hidden: 'Прихована тех-вкладка', external: 'Зовнішній сервіс' }
+  },
+  en: {
+    home: '← Guide',
+    title: 'Personal Finance with Monobank — 2D Circuit Map',
+    sub: 'Click any node for wires & exact formulas · Scroll = zoom · Drag = pan',
+    all: 'All wires', formula: 'Formulas', script: 'Apps Script', nav: 'Links', dropdown: 'Dropdowns',
+    reset: '⟲ Reset',
+    lanes: ['1. DATA ENTRY', '2. DATA CORE', '3. VIEWS & REPORTS', '4. EXTERNAL OUTPUTS'],
+    emptyTitle: 'Select any node on the board',
+    emptyHint: 'Click a tab or external service to inspect its exact Google Sheets formulas, incoming/outgoing wires, and manual inputs.',
+    manual: 'Manual input', auto: 'Auto-calculated / synced',
+    formulas: 'Key formulas & functions', copy: 'Copy', copied: 'Copied',
+    incoming: 'Incoming wires', outgoing: 'Outgoing wires',
+    none: 'No wires under current filter',
+    vis: { visible: 'Visible tab', hidden: 'Hidden service tab', external: 'External service' }
+  }
+};
+
+const LAYER_COLORS = ['#89b4d8', '#b4a7d6', '#8ec0a9', '#d9a46f'];
+const KIND_MAP = { v: 'visible', h: 'hidden', e: 'external' };
+const TYPE_MAP = { f: 'formula', s: 'script', n: 'nav', d: 'dropdown' };
+const NODES = window.ARCH_DATA.nodes.map(([id, lane, k, x, y, x3, z3, uN, eN, uS, eS, uM, eM, uA, eA]) => ({
+  id, lane, x, y, w: lane === 0 ? 220 : (lane === 3 ? 240 : 245), h: 78,
+  kind: KIND_MAP[k] || 'visible', color: LAYER_COLORS[lane] || '#89b4d8',
+  uk: { name: uN, sub: uS, manual: uM, auto: uA },
+  en: { name: eN, sub: eS, manual: eM, auto: eA }
+}));
+const EDGES = window.ARCH_DATA.edges.map(([from, to, t, uk, en]) => ({
+  from, to, type: TYPE_MAP[t] || 'formula', uk, en
+}));
+const FORMULAS = window.ARCH_DATA.formulas || {};
+const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+let panX = 0, panY = 0, scale = 1, dragging = false, startX = 0, startY = 0;
+const wrap = document.getElementById('canvas-wrap');
+const vp = document.getElementById('viewport');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function applyTransform() { vp.setAttribute('transform', `translate(${panX},${panY}) scale(${scale})`); }
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  scale = Math.min(2.3, Math.max(0.55, scale * (e.deltaY < 0 ? 1.07 : 0.93)));
+  applyTransform();
+}, { passive: false });
+wrap.addEventListener('mousedown', e => {
+  if (e.target.closest('.node')) return;
+  dragging = true; startX = e.clientX - panX; startY = e.clientY - panY;
+});
+window.addEventListener('mousemove', e => { if (!dragging) return; panX = e.clientX - startX; panY = e.clientY - startY; applyTransform(); });
+window.addEventListener('mouseup', () => dragging = false);
+
+function edgePath(e, idx) {
+  const a = nodeMap[e.from], b = nodeMap[e.to];
+  const ay = a.y + a.h / 2, by = b.y + b.h / 2;
+  const jitter = ((idx % 5) - 2) * 7;
+  let x1, y1, x2, y2, cx1, cy1, cx2, cy2;
+  if (a.lane === b.lane) {
+    x1 = a.x + a.w; y1 = ay + jitter * 0.5;
+    x2 = b.x + b.w; y2 = by + jitter * 0.5;
+    const bulge = 52 + Math.abs(ay - by) * 0.22;
+    cx1 = x1 + bulge; cy1 = y1; cx2 = x2 + bulge; cy2 = y2;
+  } else if (a.x < b.x) {
+    x1 = a.x + a.w; y1 = ay + jitter; x2 = b.x; y2 = by + jitter;
+    const dx = (x2 - x1) * 0.46;
+    cx1 = x1 + dx; cy1 = y1; cx2 = x2 - dx; cy2 = y2;
+  } else {
+    x1 = a.x; y1 = ay + jitter; x2 = b.x + b.w; y2 = by + jitter;
+    const dx = (x1 - x2) * 0.46;
+    cx1 = x1 - dx; cy1 = y1 - 24; cx2 = x2 + dx; cy2 = y2 - 24;
+  }
+  return `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+}
+
+function render() {
+  const t = UI[lang];
+  document.getElementById('btn-home').textContent = t.home;
+  document.getElementById('hdr-title').textContent = t.title;
+  document.getElementById('hdr-sub').textContent = t.sub;
+  document.getElementById('btn-all').textContent = t.all;
+  document.getElementById('btn-formula').innerHTML = `<span class="swatch" style="background:var(--formula)"></span>${t.formula}`;
+  document.getElementById('btn-script').innerHTML = `<span class="swatch" style="background:var(--script)"></span>${t.script}`;
+  document.getElementById('btn-nav').innerHTML = `<span class="swatch" style="background:var(--nav)"></span>${t.nav}`;
+  document.getElementById('btn-dropdown').innerHTML = `<span class="swatch" style="background:var(--dropdown)"></span>${t.dropdown}`;
+  document.getElementById('btn-reset').textContent = t.reset;
+  document.getElementById('leg-f').textContent = t.formula;
+  document.getElementById('leg-s').textContent = t.script;
+  document.getElementById('leg-n').textContent = t.nav;
+  document.getElementById('leg-d').textContent = t.dropdown;
+
+  const laneSpecs = [
+    { x: 20, w: 260, color: LAYER_COLORS[0] },
+    { x: 330, w: 285, color: LAYER_COLORS[1] },
+    { x: 670, w: 285, color: LAYER_COLORS[2] },
+    { x: 1010, w: 280, color: LAYER_COLORS[3] }
+  ];
+  document.getElementById('lanes').innerHTML = laneSpecs.map((l, i) => `
+    <rect class="lane-bg" x="${l.x}" y="20" width="${l.w}" height="770"></rect>
+    <text class="lane-title" x="${l.x + 16}" y="46" fill="${l.color}">${t.lanes[i]}</text>
+  `).join('');
+
+  const visibleEdges = EDGES.filter(e => activeFilter === 'all' || e.type === activeFilter);
+  const connected = new Set();
+  if (selectedId) {
+    connected.add(selectedId);
+    visibleEdges.forEach(e => { if (e.from === selectedId || e.to === selectedId) { connected.add(e.from); connected.add(e.to); } });
+  }
+
+  document.getElementById('edges').innerHTML = visibleEdges.map((e, i) => {
+    const isHit = selectedId && (e.from === selectedId || e.to === selectedId);
+    const cls = `edge ${e.type} ${selectedId ? (isHit ? 'hi' : 'dim') : ''}`;
+    return `<path class="${cls}" d="${edgePath(e, i)}" marker-end="url(#arr-${e.type})"><title>${nodeMap[e.from][lang].name} → ${nodeMap[e.to][lang].name}: ${e[lang]}</title></path>`;
+  }).join('');
+
+  document.getElementById('nodes').innerHTML = NODES.map(n => {
+    const info = n[lang];
+    const isSel = selectedId === n.id;
+    const isDim = selectedId && !connected.has(n.id);
+    const badge = n.kind === 'hidden' ? (lang === 'uk' ? 'ПРИХОВАНА' : 'HIDDEN') : '';
+    return `
+      <g class="node ${isSel ? 'selected' : ''} ${isDim ? 'dim' : ''}" data-id="${n.id}" transform="translate(${n.x},${n.y})">
+        <rect width="${n.w}" height="${n.h}" stroke="${n.color}"></rect>
+        <text class="node-title" x="14" y="28">${info.name}</text>
+        <text class="node-sub" x="14" y="49">${info.sub}</text>
+        ${badge ? `<text class="node-badge" x="${n.w - 12}" y="22" text-anchor="end" fill="#d9a46f">${badge}</text>` : ''}
+      </g>
+    `;
+  }).join('');
+
+  document.querySelectorAll('.node').forEach(el => {
+    el.addEventListener('click', () => { selectedId = selectedId === el.dataset.id ? null : el.dataset.id; render(); });
+  });
+
+  renderInspector(visibleEdges);
+}
+
+function renderInspector(visibleEdges) {
+  const t = UI[lang];
+  const box = document.getElementById('inspector');
+  if (!selectedId || !nodeMap[selectedId]) {
+    box.innerHTML = `
+      <div class="card">
+        <h2>${t.emptyTitle}</h2>
+        <p class="hint" style="margin-top:8px">${t.emptyHint}</p>
+      </div>
+      <div class="card">
+        <div class="sec-title">${lang === 'uk' ? 'Принцип плати' : 'Board principle'}</div>
+        <p class="desc">${lang === 'uk'
+          ? 'Усі сирі дані заходять ліворуч (Monobank, Готівка, Налаштування), осідають у центрі (Транзакції + приховані таблиці), а праворуч лише читаються формулами або відправляються назовні.'
+          : 'Raw data enters on the left (Monobank, Cash, Settings), lands in the center core (Transactions + hidden tabs), and is read by dashboards or pushed out on the right.'}</p>
+      </div>
+    `;
+    return;
+  }
+  const n = nodeMap[selectedId];
+  const info = n[lang];
+  const inc = visibleEdges.filter(e => e.to === selectedId);
+  const out = visibleEdges.filter(e => e.from === selectedId);
+  const fxs = FORMULAS[selectedId] || [];
+  const tagCls = n.kind === 'hidden' ? 'hidden-tab' : (n.kind === 'external' ? 'external' : '');
+
+  const wireHtml = (list, dir) => list.length ? `<ul class="wire-list">` + list.map(e => {
+    const otherId = dir === 'in' ? e.from : e.to;
+    return `<li class="wire-item ${e.type}" data-jump="${otherId}"><b>${dir === 'in' ? '← ' : '→ '}${nodeMap[otherId][lang].name}</b><span class="wire-meta">${esc(e[lang])}</span></li>`;
+  }).join('') + `</ul>` : `<p class="hint">${t.none}</p>`;
+
+  const fxHtml = fxs.length ? `<ul class="fx-list">` + fxs.map(([cell, uE, eE, code], i) => `
+    <li class="fx-item">
+      <div class="fx-head"><span class="fx-cell">${esc(cell)}</span><button class="fx-copy" data-copy="${i}">${t.copy}</button></div>
+      <div class="fx-desc">${esc(lang === 'uk' ? uE : eE)}</div>
+      <div class="fx-code">${esc(code)}</div>
+    </li>`).join('') + `</ul>` : '';
+
+  box.innerHTML = `
+    <div class="card">
+      <span class="tag ${tagCls}">${t.vis[n.kind]}</span>
+      <h2>${info.name}</h2>
+      <p class="hint">${info.sub}</p>
+    </div>
+    <div class="card">
+      <div class="sec-title">${t.manual}</div>
+      <p class="desc">${info.manual}</p>
+      <div class="sec-title" style="margin-top:10px">${t.auto}</div>
+      <p class="desc">${info.auto}</p>
+    </div>
+    ${fxs.length ? `<div class="card"><div class="sec-title">${t.formulas} (${fxs.length})</div>${fxHtml}</div>` : ''}
+    <div class="card"><div class="sec-title">${t.incoming} (${inc.length})</div>${wireHtml(inc, 'in')}</div>
+    <div class="card"><div class="sec-title">${t.outgoing} (${out.length})</div>${wireHtml(out, 'out')}</div>
+  `;
+
+  box.querySelectorAll('[data-jump]').forEach(el => {
+    el.addEventListener('click', () => { selectedId = el.dataset.jump; render(); });
+  });
+  box.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const code = fxs[Number(btn.dataset.copy)][3];
+      navigator.clipboard && navigator.clipboard.writeText(code);
+      btn.textContent = t.copied;
+      setTimeout(() => btn.textContent = t.copy, 1200);
+    });
+  });
+}
+
+document.querySelectorAll('[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  });
+});
+document.getElementById('btn-reset').addEventListener('click', () => {
+  panX = 0; panY = 0; scale = 1; selectedId = null; activeFilter = 'all';
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+  applyTransform(); render();
+});
+document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'uk' ? 'en' : 'uk'; render(); });
+
+render();
+</script>
+</body>
+</html>

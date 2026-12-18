@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Finance with Monobank — Інтерактивний гід та архітектура</title>
+<style>
+  :root {
+    --bg: #12151f;
+    --bg-soft: #181c29;
+    --card: #1d2232;
+    --border: #2c3348;
+    --text: #ece7de;
+    --muted: #9e998f;
+    --blue: #89b4d8;
+    --lav: #b4a7d6;
+    --sage: #8ec0a9;
+    --peach: #d9a46f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  /* Calm lo-fi breathing ambient background */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: 0.16;
+    animation: breathe 22s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 520px; height: 520px; background: var(--blue); top: -140px; left: -100px; }
+  .orb-2 { width: 480px; height: 480px; background: var(--lav); top: 32%; right: -140px; animation-delay: -7s; }
+  .orb-3 { width: 420px; height: 420px; background: var(--sage); bottom: -120px; left: 28%; animation-delay: -14s; }
+  @keyframes breathe {
+    0% { transform: translate(0, 0) scale(1); opacity: 0.13; }
+    100% { transform: translate(28px, -22px) scale(1.08); opacity: 0.2; }
+  }
+
+  /* Sticky top bar */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(18, 21, 31, 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-in {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14.5px; }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--sage); box-shadow: 0 0 12px rgba(142,192,169,0.55); }
+  .nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color 0.25s; }
+  .nav-links a:hover { color: var(--text); }
+  .btn {
+    background: #22283b;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.28s ease;
+  }
+  .btn:hover { background: #2a3149; border-color: #536085; transform: translateY(-1px); }
+  .btn-primary {
+    background: linear-gradient(135deg, #3c5c6e 0%, #3d6b5e 100%);
+    border-color: rgba(142, 192, 169, 0.45);
+    color: #f7f4ee;
+    font-weight: 600;
+  }
+  .btn-primary:hover { filter: brightness(1.1); border-color: var(--sage); }
+
+  main { position: relative; z-index: 1; max-width: 1160px; margin: 0 auto; padding: 0 20px 80px; }
+  section { padding: 54px 0 18px; }
+
+  /* Hero */
+  .hero { padding-top: 56px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--sage);
+    background: rgba(142, 192, 169, 0.12);
+    border: 1px solid rgba(142, 192, 169, 0.25);
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.18; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 14px; color: #f6f2ea; }
+  .hero p.lead { font-size: 15.5px; color: #c7c2b8; margin-bottom: 22px; max-width: 560px; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* Copy Widget Card */
+  .copy-card {
+    background: rgba(29, 34, 50, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.26);
+  }
+  .copy-card h3 { font-size: 15.5px; margin-bottom: 6px; color: #f6f2ea; }
+  .copy-card .small { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    background: #131620;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    outline: none;
+    transition: border-color 0.25s;
+  }
+  input[type="text"]:focus { border-color: var(--blue); }
+  .copy-status {
+    font-size: 11.5px;
+    color: var(--sage);
+    margin-bottom: 12px;
+    min-height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .copy-status.err { color: var(--peach); }
+  .copy-btn-full { width: 100%; justify-content: center; padding: 11px 16px; font-size: 14px; }
+  .link-reset { background: none; border: none; color: var(--muted); font-size: 11.5px; cursor: pointer; text-decoration: underline; }
+  .link-reset:hover { color: var(--text); }
+
+  /* Section headers */
+  .sec-head { margin-bottom: 22px; }
+  .sec-kicker { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--blue); font-weight: 600; margin-bottom: 6px; }
+  .sec-head h2 { font-size: clamp(22px, 2.8vw, 28px); color: #f6f2ea; margin-bottom: 6px; }
+  .sec-head p { font-size: 14px; color: var(--muted); max-width: 720px; }
+
+  /* 4-layer cards */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .layer-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--blue);
+    border-radius: 14px;
+    padding: 16px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+  .layer-card:hover { transform: translateY(-2px); }
+  .layer-card.l1 { border-top-color: var(--lav); }
+  .layer-card.l2 { border-top-color: var(--sage); }
+  .layer-card.l3 { border-top-color: var(--peach); }
+  .layer-card h3 { font-size: 14.5px; margin-bottom: 6px; color: #f6f2ea; }
+  .layer-card p { font-size: 12.8px; color: #c7c2b8; }
+
+  /* Embedded interactive map */
+  .viewer-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .tab-group { display: flex; gap: 6px; }
+  .tab-btn.active { background: #2b334b; border-color: var(--blue); color: #fff; }
+  .viewer-frame-wrap {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    height: 640px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+  }
+  iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  /* Formula Drill-Down Explorer */
+  .explorer {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .node-picker {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .picker-group-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); padding: 2px 6px; font-weight: 700; }
+  .picker-list { display: flex; flex-direction: column; gap: 4px; }
+  .picker-btn {
+    width: 100%;
+    text-align: left;
+    justify-content: space-between;
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 7px 10px;
+    border-radius: 9px;
+    color: #d6d1c8;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: all 0.22s ease;
+  }
+  .picker-btn:hover { background: rgba(255,255,255,0.04); }
+  .picker-btn.active { background: #272f46; border-color: var(--blue); color: #fff; font-weight: 600; }
+  .picker-count { font-size: 10.5px; color: var(--muted); background: rgba(0,0,0,0.25); padding: 1px 6px; border-radius: 999px; }
+
+  .drill-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .drill-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .drill-top h3 { font-size: 19px; color: #f6f2ea; }
+  .drill-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mini-box {
+    background: rgba(18, 21, 31, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+  }
+  .mini-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+  .mini-box p { font-size: 13px; color: #d6d1c8; }
+
+  .fx-grid { display: flex; flex-direction: column; gap: 10px; }
+  .fx-card {
+    background: rgba(18, 21, 31, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+  }
+  .fx-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .fx-cell { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--peach); font-weight: 600; }
+  .fx-explain { font-size: 13px; color: #d9d4cb; margin-bottom: 8px; }
+  .fx-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: #b7d3ea;
+    background: #10131c;
+    border: 1px solid rgba(137, 180, 216, 0.16);
+    padding: 8px 10px;
+    border-radius: 8px;
+    word-break: break-all;
+    line-height: 1.5;
+  }
+  .wire-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .wire-chip {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(18, 21, 31, 0.7);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    cursor: pointer;
+    color: #d6d1c8;
+    transition: background 0.22s;
+  }
+  .wire-chip:hover { background: #272f46; }
+  .wire-chip.s { border-left-color: var(--peach); }
+  .wire-chip.n { border-left-color: var(--sage); }
+  .wire-chip.d { border-left-color: var(--lav); }
+
+  /* Setup Steps */
+  .steps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(137, 180, 216, 0.16);
+    color: var(--blue);
+    font-weight: 700; font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .step-card h3 { font-size: 14px; color: #f6f2ea; margin-bottom: 6px; }
+  .step-card p { font-size: 12.5px; color: #c7c2b8; }
+
+  /* FAQ */
+  .faq-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  details {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: #f6f2ea; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+  summary::after { content: '+'; color: var(--muted); font-weight: 400; }
+  details[open] summary::after { content: '−'; }
+  details p { margin-top: 9px; font-size: 13px; color: #c7c2b8; line-height: 1.55; }
+
+  /* Documentation Modal (Lo-Fi calm) */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(10, 12, 18, 0.72);
+    backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: min(940px, 100%);
+    height: min(82vh, 680px);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(29, 34, 50, 0.7);
+  }
+  .modal-head h2 { font-size: 16px; color: #f6f2ea; }
+  .modal-body { flex: 1; display: grid; grid-template-columns: 230px 1fr; min-height: 0; }
+  .doc-nav {
+    border-right: 1px solid var(--border);
+    padding: 12px;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 4px;
+    background: rgba(18, 21, 31, 0.45);
+  }
+  .doc-nav button {
+    width: 100%; text-align: left;
+    background: transparent; border: 1px solid transparent;
+    color: #c7c2b8; padding: 8px 11px; border-radius: 9px;
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .doc-nav button:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+  .doc-nav button.active { background: #272f46; border-color: var(--blue); color: #fff; font-weight: 600; }
+  .doc-content { padding: 22px 26px; overflow-y: auto; }
+  .doc-content h3 { font-size: 19px; color: #f6f2ea; margin-bottom: 10px; }
+  .doc-content p { font-size: 13.5px; color: #d6d1c8; margin-bottom: 12px; line-height: 1.65; }
+  .doc-content ul { padding-left: 18px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 7px; }
+  .doc-content li { font-size: 13.5px; color: #d6d1c8; line-height: 1.55; }
+  .doc-tip {
+    background: rgba(142, 192, 169, 0.1);
+    border: 1px solid rgba(142, 192, 169, 0.28);
+    border-radius: 10px; padding: 11px 14px;
+    font-size: 13px; color: #cfe8dc; margin-top: 8px;
+  }
+  @media (max-width: 720px) {
+    .modal-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .doc-nav { border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; overflow-x: auto; }
+    .doc-nav button { white-space: nowrap; width: auto; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 28px 20px 44px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  @media (max-width: 960px) {
+    .hero, .explorer, .two-col, .faq-list { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .viewer-frame-wrap { height: 540px; }
+  }
+  @media (max-width: 560px) {
+    .grid-4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand"><span class="brand-dot"></span><span id="nav-brand">Personal Finance with Monobank</span></div>
+    <div class="nav-links">
+      <a href="#setup" id="nl-setup">Налаштування</a>
+      <a href="#layers" id="nl-layers">Як влаштовано</a>
+      <a href="#maps" id="nl-maps">2D / 3D мапи</a>
+      <a href="#formulas" id="nl-formulas">Формули</a>
+      <a href="#faq" id="nl-faq">Питання</a>
+      <button class="btn" id="btn-docs">📖 Як користуватись</button>
+      <button class="btn" id="btn-lang">UA / EN</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO + COPY WIDGET -->
+  <section class="hero">
+    <div>
+      <div class="pill" id="hero-pill">● Простий гід · 13 вкладок · Повна прозорість</div>
+      <h1 id="hero-title">Особисті фінанси в Google Таблицях — просто й до кожної формули</h1>
+      <p class="lead" id="hero-lead">Твоя власна копія таблиці, яка сама підтягує виписку з Monobank, рахує витрати, ліміти, цілі, інвестиції та готівку. Без сторонніх серверів — усі дані живуть лише у твоєму Google Диску.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#setup" id="hero-cta-1">Почати налаштування ↓</a>
+        <a class="btn" href="#maps" id="hero-cta-2">Дивитись 2D / 3D плату</a>
+        <a class="btn" href="#formulas" id="hero-cta-3">Заглибитись у формули</a>
+      </div>
+    </div>
+
+    <div class="copy-card">
+      <h3 id="copy-title">Скопіювати таблицю собі за 1 клік</h3>
+      <p class="small" id="copy-desc">Встав посилання на файл шаблону (або залиш стандартне) — кнопка одразу відкриє копіювання у твій Google Диск.</p>
+      <div class="input-row">
+        <input type="text" id="sheet-url" spellcheck="false" autocomplete="off" />
+      </div>
+      <div class="copy-status" id="copy-status">
+        <span id="copy-status-txt"></span>
+        <button class="link-reset" id="btn-reset-url">Стандартне посилання</button>
+      </div>
+      <button class="btn btn-primary copy-btn-full" id="btn-copy-sheet">Скопіювати таблицю собі в Google Диск →</button>
+    </div>
+  </section>
+
+  <!-- SETUP GUIDE -->
+  <section id="setup">
+    <div class="sec-head">
+      <div class="sec-kicker" id="sk-setup">КРОК ЗА КРОКОМ</div>
+      <h2 id="st-setup">Як налаштувати за 3 хвилини</h2>
+      <p id="sp-setup">Усе працює простою мовою і без програмування. Скрипт копіюється разом із таблицею автоматично.</p>
+    </div>
+    <div class="steps-grid" id="steps-grid"></div>
+  </section>
+
+  <!-- 4 LAYERS OVERVIEW -->
+  <section id="layers">
+    <div class="sec-head">
+      <div class="sec-kicker" id="sk-layers">АРХІТЕКТУРА ПРОСТОЮ МОВОЮ</div>
+      <h2 id="st-layers">Як усе влаштовано — 4 рівні «електронної плати»</h2>
+      <p id="sp-layers">Головне правило: сирі цифри заходять з одного боку й лягають у центр, а всі дашборди зверху лише читають їх живими формулами.</p>
+    </div>
+    <div class="grid-4" id="layers-grid"></div>
+  </section>
+
+  <!-- EMBEDDED 2D / 3D VIEWER -->
+  <section id="maps">
+    <div class="sec-head">
+      <div class="sec-kicker" id="sk-maps">ІНТЕРАКТИВНІ СХЕМИ</div>
+      <h2 id="st-maps">Жива 2D-плата і 3D-мапа потоків</h2>
+      <p id="sp-maps">Клікни на будь-яку вкладку прямо на схемі, щоб підсвітити її входи, виходи та точні формули. Обидва графіки читають один компактний файл <code>docs/architecture-data.js</code>.</p>
+    </div>
+    <div class="viewer-bar">
+      <div class="tab-group">
+        <button class="btn tab-btn active" data-map="2d" id="tab-2d">2D-плата (зв'язки й проводка)</button>
+        <button class="btn tab-btn" data-map="3d" id="tab-3d">3D-мапа (4 рівні)</button>
+      </div>
+      <div class="tab-group">
+        <a class="btn" href="./architecture-map-2d.html" target="_blank" id="open-2d">Відкрити 2D на весь екран ↗</a>
+        <a class="btn" href="./architecture-map-3d.html" target="_blank" id="open-3d">Відкрити 3D на весь екран ↗</a>
+      </div>
+    </div>
+    <div class="viewer-frame-wrap">
+      <iframe id="map-frame" src="./architecture-map-2d.html?embed=1"></iframe>
+    </div>
+  </section>
+
+  <!-- FORMULA DRILL-DOWN EXPLORER -->
+  <section id="formulas">
+    <div class="sec-head">
+      <div class="sec-kicker" id="sk-formulas">ЗАГЛИБЛЕННЯ ДО РІВНЯ ФОРМУЛИ</div>
+      <h2 id="st-formulas">Провідник формул по всіх 17 вузлах</h2>
+      <p id="sp-formulas">Вибери будь-яку вкладку або сервіс ліворуч — побачиш, що там вводиться руками, звідки приходять дані й які саме формули Google Sheets рахують кожну цифру.</p>
+    </div>
+    <div class="explorer">
+      <div class="node-picker" id="node-picker"></div>
+      <div class="drill-panel" id="drill-panel"></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="sec-head">
+      <div class="sec-kicker" id="sk-faq">ЧАСТІ ПИТАННЯ</div>
+      <h2 id="st-faq">Важливі моменти простою мовою</h2>
+      <p id="sp-faq">Короткі відповіді про безпеку, інші банки, готівку, регулярні платежі й резервні копії.</p>
+    </div>
+    <div class="faq-list" id="faq-list"></div>
+  </section>
+</main>
+
+<footer id="footer-txt">
+  Personal Finance with Monobank · Працює офлайн · Єдине джерело даних для схем: <code>docs/architecture-data.js</code>
+</footer>
+
+<!-- Interactive Documentation Modal -->
+<div class="modal-backdrop" id="docs-modal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="docs-modal-title">📖 Документація: як користуватись таблицею</h2>
+      <button class="btn" id="btn-docs-close" style="padding:5px 11px">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="doc-nav" id="doc-nav"></div>
+      <div class="doc-content" id="doc-content"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./architecture-data.js"></script>
+<script>
+let lang = 'uk';
+let activeMap = '2d';
+let selectedNode = 'HM';
+
+const STORAGE_KEY = 'pf_template_url_v1';
+const DEFAULT_URL = window.ARCH_DATA.templateUrl;
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+const T = {
+  uk: {
+    nl: { setup: 'Налаштування', layers: 'Як влаштовано', maps: '2D / 3D мапи', formulas: 'Формули', faq: 'Питання' },
+    pill: '● Простий гід · 13 вкладок · Повна прозорість',
+    title: 'Особисті фінанси в Google Таблицях — просто й до кожної формули',
+    lead: 'Твоя власна копія таблиці, яка сама підтягує виписку з Monobank, рахує витрати, ліміти, цілі, інвестиції та готівку. Без сторонніх серверів — усі дані живуть лише у твоєму Google Диску.',
+    cta1: 'Почати налаштування ↓', cta2: 'Дивитись 2D / 3D плату', cta3: 'Заглибитись у формули',
+    copyTitle: 'Скопіювати таблицю собі за 1 клік',
+    copyDesc: 'Встав посилання на файл шаблону (або залиш стандартне) — кнопка одразу відкриє копіювання у твій Google Диск.',
+    copyBtn: 'Скопіювати таблицю собі в Google Диск →',
+    resetUrl: 'Стандартне посилання',
+    urlOk: id => `ID: ${id.slice(0,8)}…${id.slice(-4)} · готово до копіювання`,
+    urlBad: 'Не схоже на посилання Google Таблиць — встав URL із /d/... або сам ID',
+    skSetup: 'КРОК ЗА КРОКОМ', stSetup: 'Як налаштувати за 3 хвилини', spSetup: 'Усе працює простою мовою і без програмування. Скрипт копіюється разом із таблицею автоматично.',
+    steps: [
+      ['Скопіюй таблицю', 'Натисни кнопку вгорі — Google створить твою особисту копію на Диску. Оригінал шаблону залишається чистим.'],
+      ['Візьми токен Monobank', 'Зайди на api.monobank.ua, підтвердь вхід у додатку й скопіюй особистий токен. Він дає доступ тільки на читання.'],
+      ['Підключи банк у меню', 'У своїй копії відкрий меню «💰 Фінанси → Підключити Monobank» і встав токен. Google один раз попросить дозвіл для твого скрипту.'],
+      ['Почекай історію', 'Скрипт сам підтягне баланси й виписку (по 1 рахунку щохвилини через ліміт банку). Вкладка «Початок роботи» сховається сама.'],
+      ['Налаштуй під себе', 'У «Налаштуваннях» задай місячний ліміт, основну валюту (₴ / $ / €), спокійну тему кольорів і ранкові сповіщення.']
+    ],
+    skLayers: 'АРХІТЕКТУРА ПРОСТОЮ МОВОЮ', stLayers: 'Як усе влаштовано — 4 рівні «електронної плати»',
+    spLayers: 'Головне правило: сирі цифри заходять з одного боку й лягають у центр, а всі дашборди зверху лише читають їх живими формулами.',
+    layers: [
+      ['1. Точки входу', 'Monobank API (щохвилини), вкладка «Готівка», ручна форма в «Рахунках» та «Налаштування» (ліміт, валюта, тема).'],
+      ['2. Ядро даних', '«Транзакції» (усі операції) + 3 приховані тех-вкладки: «Рахунки (дані)», «Категорії» та «Правила» авто-категоризації.'],
+      ['3. Екрани та звіти', '«Головна» (119 формул), «Звіт за рік», «Платежі», «Цілі», «Інвестиції» і вітрина «Рахунки» — лише читають ядро.'],
+      ['4. Зовнішні виходи', 'Конфіденційний Email-дайджест (без сум і імен), події в Google Calendar «Finance» та щомісячний .xlsx бекап на Drive.']
+    ],
+    skMaps: 'ІНТЕРАКТИВНІ СХЕМИ', stMaps: 'Жива 2D-плата і 3D-мапа потоків',
+    spMaps: 'Клікни на будь-яку вкладку прямо на схемі, щоб підсвітити її входи, виходи та точні формули. Обидва графіки читають один компактний файл docs/architecture-data.js.',
+    tab2d: "2D-плата (зв'язки й проводка)", tab3d: '3D-мапа (4 рівні)',
+    open2d: 'Відкрити 2D на весь екран ↗', open3d: 'Відкрити 3D на весь екран ↗',
+    skFormulas: 'ЗАГЛИБЛЕННЯ ДО РІВНЯ ФОРМУЛИ', stFormulas: 'Провідник формул по всіх 17 вузлах',
+    spFormulas: 'Вибери будь-яку вкладку або сервіс ліворуч — побачиш, що там вводиться руками, звідки приходять дані й які саме формули Google Sheets рахують кожну цифру.',
+    layerNames: ['1. Точки входу', '2. Ядро даних', '3. Екрани та звіти', '4. Зовнішні виходи'],
+    manual: 'Що змінює людина', auto: 'Що рахується / працює само',
+    inc: 'Звідки приходять дані', out: 'Куди передає далі',
+    fxTitle: 'Точні формули та функції скрипту', copy: 'Копіювати', copied: 'Скопійовано',
+    openIn2d: 'Показати вузол на 2D-платі ↗',
+    skFaq: 'ЧАСТІ ПИТАННЯ', stFaq: 'Важливі моменти простою мовою',
+    spFaq: 'Короткі відповіді про безпеку, інші банки, готівку, регулярні платежі й резервні копії.',
+    faqs: [
+      ['Чи безпечно вводити токен Monobank?', 'Так. Токен Monobank працює лише на читання виписки та балансів — переказати чи списати гроші ним неможливо. У таблиці він ніколи не записується в клітинки: зберігається тільки в закритих User Properties твого Google-акаунта.'],
+      ['Чому Google показує попередження при першому запуску?', 'Бо скрипт живе всередині твоєї копії таблиці і не проходить публікацію в Google Workspace Marketplace. Ти даєш дозвіл своєму ж скрипту працювати з твоєю ж таблицею, поштою й календарем.'],
+      ['Як вести готівку з телефона?', 'На «Головній» у клітинці B1 є кнопка «💵 Готівка →». Зверху закріплена форма: сума без мінуса, категорія, нотатка (можна надиктувати голосом) і галочка «Зберегти». Рядок автоматично потрапляє в «Транзакції».'],
+      ['Що робити з іншими банками (Приват, ПУМБ тощо)?', 'Особистого API, як у Monobank, в інших банків немає. Тому в таблиці є ручні рахунки на вкладці «Рахунки» — можна задати початковий баланс і додавати операції вручну або через імпорт CSV.'],
+      ['Як додавати регулярні платежі?', 'Тільки вручну: або поставити галочку «Регулярний платіж» (колонка R) у «Транзакціях», або вписати рядок на вкладці «Платежі». Скрипт сам нічого не вигадує — лише звіряє фактичні оплати за сумою ±25%.'],
+      ['Як працюють сповіщення на пошту і бекап?', 'Листи конфіденційні: у темі немає сум і імен, замість грошей — відсотки або «•••». Бекап запускається сам 1-го числа о 03:00 і зберігає .xlsx у папку «Finance backup» на Диску (тримає до 3 останніх файлів).']
+    ],
+    footer: 'Personal Finance with Monobank · Працює офлайн · Єдине джерело даних для схем: docs/architecture-data.js'
+  },
+  en: {
+    nl: { setup: 'Setup', layers: 'How it works', maps: '2D / 3D Maps', formulas: 'Formulas', faq: 'FAQ' },
+    pill: '● Plain-language guide · 13 tabs · Full transparency',
+    title: 'Personal Finance in Google Sheets — Clear Down to Every Formula',
+    lead: 'Your own spreadsheet copy that pulls Monobank statements automatically and tracks spending, limits, goals, investments, and cash. No external servers — everything lives strictly in your Google Drive.',
+    cta1: 'Start 3-min setup ↓', cta2: 'Explore 2D / 3D board', cta3: 'Drill into formulas',
+    copyTitle: 'Copy the Spreadsheet in 1 Click',
+    copyDesc: 'Paste any template Google Sheets URL (or keep the default) — the button immediately opens a clean copy into your Google Drive.',
+    copyBtn: 'Copy Spreadsheet to My Google Drive →',
+    resetUrl: 'Default template link',
+    urlOk: id => `ID: ${id.slice(0,8)}…${id.slice(-4)} · ready to copy`,
+    urlBad: 'Not a valid Google Sheets link — paste a URL with /d/... or a bare sheet ID',
+    skSetup: 'STEP BY STEP', stSetup: 'Set up in 3 minutes', spSetup: 'Plain language, zero coding required. The Apps Script copies automatically with the spreadsheet.',
+    steps: [
+      ['Copy the sheet', 'Click the button above — Google creates your private copy in Drive. The original template stays untouched.'],
+      ['Get Monobank token', 'Open api.monobank.ua, approve in the Monobank app, and copy your personal token. It is strictly read-only.'],
+      ['Connect via menu', 'In your copy, open "💰 Finance → Connect Monobank" and paste the token. Approve Google permissions once for your own script.'],
+      ['Wait for history', 'The script pulls balances and statements in the background (1 account/min due to bank limits). "Getting started" hides automatically.'],
+      ['Tune preferences', 'In Settings, set your monthly limit, main currency (₴ / $ / €), calm color theme, and morning email digest.']
+    ],
+    skLayers: 'ARCHITECTURE IN PLAIN LANGUAGE', stLayers: 'How it works — 4 Circuit Board Layers',
+    spLayers: 'Core principle: raw numbers enter on one side and land in the center core; every dashboard on top only reads them via live formulas.',
+    layers: [
+      ['1. Data Entry', 'Monobank API (every min), Cash tab, manual form in Accounts, and Settings (limit, currency, theme).'],
+      ['2. Data Core', 'Transactions (master ledger) + 3 hidden service tabs: Accounts (data), Categories, and Rules for auto-categorization.'],
+      ['3. Views & Reports', 'Home (119 formulas), Annual Report, Payments, Goals, Investments, and Accounts view — all read-only mirrors of the core.'],
+      ['4. External Outputs', 'Privacy-safe Email digest (no amounts or names), Google Calendar "Finance" events, and monthly .xlsx Drive backups.']
+    ],
+    skMaps: 'INTERACTIVE DIAGRAMS', stMaps: 'Live 2D Circuit & 3D Layered Map',
+    spMaps: 'Click any tab on the diagram to isolate its wires and inspect exact formulas. Both maps read one compact file: docs/architecture-data.js.',
+    tab2d: '2D Circuit (wires & formulas)', tab3d: '3D Layered Map (4 levels)',
+    open2d: 'Open 2D full screen ↗', open3d: 'Open 3D full screen ↗',
+    skFormulas: 'DRILL DOWN TO EXACT FORMULAS', stFormulas: 'Formula Explorer across all 17 nodes',
+    spFormulas: 'Pick any tab or service on the left to inspect manual inputs, connections, and the exact Google Sheets formulas computing each metric.',
+    layerNames: ['1. Data Entry', '2. Data Core', '3. Views & Reports', '4. External Outputs'],
+    manual: 'Manual input', auto: 'Auto-calculated / synced',
+    inc: 'Incoming data', out: 'Outgoing data',
+    fxTitle: 'Exact formulas & script functions', copy: 'Copy', copied: 'Copied',
+    openIn2d: 'Focus node on 2D board ↗',
+    skFaq: 'FAQ', stFaq: 'Key details in plain language',
+    spFaq: 'Short answers about security, other banks, cash tracking, recurring bills, and backups.',
+    faqs: [
+      ['Is the Monobank token safe?', 'Yes. The token is read-only — it can only fetch statements and balances, never move money. It is never written into any spreadsheet cell; it lives exclusively in your private Apps Script User Properties.'],
+      ['Why does Google show a warning on first run?', 'Because the script lives inside your own copy rather than the public Marketplace. You are granting your own script permission to access your own sheet, Gmail, and Calendar.'],
+      ['How do I log cash on my phone?', 'Tap "💵 Cash →" in Home B1. A frozen quick form sits at the top: amount (no minus needed), category, note (voice dictation works great), and "Save". Every row syncs into Transactions automatically.'],
+      ['What about other banks?', 'Other Ukrainian banks do not offer a personal read-only API like Monobank. Use manual accounts on the Accounts tab with a starting balance and manual entries or CSV import.'],
+      ['How are recurring payments added?', 'Only by you — either check "Recurring payment" (col R) in Transactions or add a row in Payments. Nothing is auto-guessed; formulas match actual payments within ±25%.'],
+      ['How do emails and backups work?', 'Emails are privacy-safe: neutral subject, percentages or "•••" instead of amounts, categories instead of people names. Backups run on the 1st at 03:00, saving an .xlsx to Drive (max 3 files).']
+    ],
+    footer: 'Personal Finance with Monobank · Works offline · Single source of truth: docs/architecture-data.js'
+  }
+};
+
+// Parse Google Sheets ID from any URL or bare ID
+function extractSheetId(val) {
+  const s = (val || '').trim();
+  const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]{20,})/);
+  if (m) return m[1];
+  if (/^[a-zA-Z0-9-_]{25,}$/.test(s)) return s;
+  return null;
+}
+
+const urlInput = document.getElementById('sheet-url');
+const sheetParam = new URLSearchParams(location.search).get('sheet');
+const sheetParamId = extractSheetId(sheetParam);
+urlInput.value = sheetParamId
+  ? `https://docs.google.com/spreadsheets/d/${sheetParamId}/edit`
+  : (localStorage.getItem(STORAGE_KEY) || DEFAULT_URL);
+
+function updateCopyStatus() {
+  const id = extractSheetId(urlInput.value);
+  const st = document.getElementById('copy-status');
+  const txt = document.getElementById('copy-status-txt');
+  const btn = document.getElementById('btn-copy-sheet');
+  if (id) {
+    st.classList.remove('err');
+    txt.textContent = T[lang].urlOk(id);
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  } else {
+    st.classList.add('err');
+    txt.textContent = T[lang].urlBad;
+    btn.disabled = true;
+    btn.style.opacity = '0.55';
+  }
+}
+
+urlInput.addEventListener('input', () => {
+  localStorage.setItem(STORAGE_KEY, urlInput.value.trim());
+  updateCopyStatus();
+});
+document.getElementById('btn-reset-url').addEventListener('click', () => {
+  urlInput.value = DEFAULT_URL;
+  localStorage.removeItem(STORAGE_KEY);
+  updateCopyStatus();
+});
+document.getElementById('btn-copy-sheet').addEventListener('click', () => {
+  const id = extractSheetId(urlInput.value);
+  if (!id) return;
+  window.open(`https://docs.google.com/spreadsheets/d/${id}/copy`, '_blank', 'noopener');
+});
+
+// Map switcher
+function syncFrame() {
+  const file = activeMap === '2d' ? 'architecture-map-2d.html' : 'architecture-map-3d.html';
+  document.getElementById('map-frame').src = `./${file}?embed=1&lang=${lang}`;
+}
+document.querySelectorAll('[data-map]').forEach(b => {
+  b.addEventListener('click', () => {
+    activeMap = b.dataset.map;
+    document.querySelectorAll('[data-map]').forEach(x => x.classList.toggle('active', x.dataset.map === activeMap));
+    syncFrame();
+  });
+});
+
+// Hydrate ARCH_DATA for formula explorer
+const NODES = window.ARCH_DATA.nodes.map(([id, layer, kind, x2, y2, x3, z3, uN, eN, uS, eS, uM, eM, uA, eA]) => ({
+  id, layer, kind, uk: { name: uN, sub: uS, manual: uM, auto: uA }, en: { name: eN, sub: eS, manual: eM, auto: eA }
+}));
+const EDGES = window.ARCH_DATA.edges.map(([from, to, type, uk, en]) => ({ from, to, type, uk, en }));
+const FORMULAS = window.ARCH_DATA.formulas || {};
+const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+function renderExplorer() {
+  const t = T[lang];
+  const picker = document.getElementById('node-picker');
+  picker.innerHTML = [0, 1, 2, 3].map(li => {
+    const items = NODES.filter(n => n.layer === li);
+    return `
+      <div>
+        <div class="picker-group-title">${t.layerNames[li]}</div>
+        <div class="picker-list">
+          ${items.map(n => {
+            const cnt = (FORMULAS[n.id] || []).length;
+            return `<button class="picker-btn ${selectedNode === n.id ? 'active' : ''}" data-node="${n.id}">
+              <span>${n[lang].name}</span>
+              ${cnt ? `<span class="picker-count">${cnt}</span>` : ''}
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  picker.querySelectorAll('[data-node]').forEach(btn => {
+    btn.addEventListener('click', () => { selectedNode = btn.dataset.node; renderExplorer(); });
+  });
+
+  const n = nodeMap[selectedNode] || NODES[0];
+  const info = n[lang];
+  const inc = EDGES.filter(e => e.to === n.id);
+  const out = EDGES.filter(e => e.from === n.id);
+  const fxs = FORMULAS[n.id] || [];
+
+  const panel = document.getElementById('drill-panel');
+  panel.innerHTML = `
+    <div class="drill-top">
+      <div>
+        <h3>${info.name}</h3>
+        <div class="drill-sub">${t.layerNames[n.layer]} · ${info.sub}</div>
+      </div>
+      <a class="btn" href="./architecture-map-2d.html?node=${n.id}&lang=${lang}" target="_blank">${t.openIn2d}</a>
+    </div>
+
+    <div class="two-col">
+      <div class="mini-box"><div class="mini-label">${t.manual}</div><p>${info.manual}</p></div>
+      <div class="mini-box"><div class="mini-label">${t.auto}</div><p>${info.auto}</p></div>
+    </div>
+
+    <div class="two-col">
+      <div class="mini-box">
+        <div class="mini-label">${t.inc} (${inc.length})</div>
+        <div class="wire-chips">
+          ${inc.length ? inc.map(e => `<span class="wire-chip ${e.type}" data-jump="${e.from}">← <b>${nodeMap[e.from][lang].name}</b>: ${esc(e[lang])}</span>`).join('') : '<span class="drill-sub">—</span>'}
+        </div>
+      </div>
+      <div class="mini-box">
+        <div class="mini-label">${t.out} (${out.length})</div>
+        <div class="wire-chips">
+          ${out.length ? out.map(e => `<span class="wire-chip ${e.type}" data-jump="${e.to}">→ <b>${nodeMap[e.to][lang].name}</b>: ${esc(e[lang])}</span>`).join('') : '<span class="drill-sub">—</span>'}
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="mini-label" style="margin-bottom:8px">${t.fxTitle} (${fxs.length})</div>
+      <div class="fx-grid">
+        ${fxs.map(([cell, uE, eE, code], i) => `
+          <div class="fx-card">
+            <div class="fx-row">
+              <span class="fx-cell">${esc(cell)}</span>
+              <button class="btn" style="padding:3px 9px;font-size:11px" data-copy="${i}">${t.copy}</button>
+            </div>
+            <div class="fx-explain">${esc(lang === 'uk' ? uE : eE)}</div>
+            <div class="fx-formula">${esc(code)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  panel.querySelectorAll('[data-jump]').forEach(el => {
+    el.addEventListener('click', () => { selectedNode = el.dataset.jump; renderExplorer(); });
+  });
+  panel.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const code = fxs[Number(btn.dataset.copy)][3];
+      navigator.clipboard && navigator.clipboard.writeText(code);
+      btn.textContent = t.copied;
+      setTimeout(() => btn.textContent = t.copy, 1200);
+    });
+  });
+}
+
+function renderAll() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.getElementById('nl-setup').textContent = t.nl.setup;
+  document.getElementById('nl-layers').textContent = t.nl.layers;
+  document.getElementById('nl-maps').textContent = t.nl.maps;
+  document.getElementById('nl-formulas').textContent = t.nl.formulas;
+  document.getElementById('nl-faq').textContent = t.nl.faq;
+  document.getElementById('hero-pill').textContent = t.pill;
+  document.getElementById('hero-title').textContent = t.title;
+  document.getElementById('hero-lead').textContent = t.lead;
+  document.getElementById('hero-cta-1').textContent = t.cta1;
+  document.getElementById('hero-cta-2').textContent = t.cta2;
+  document.getElementById('hero-cta-3').textContent = t.cta3;
+  document.getElementById('copy-title').textContent = t.copyTitle;
+  document.getElementById('copy-desc').textContent = t.copyDesc;
+  document.getElementById('btn-copy-sheet').textContent = t.copyBtn;
+  document.getElementById('btn-reset-url').textContent = t.resetUrl;
+
+  document.getElementById('sk-setup').textContent = t.skSetup;
+  document.getElementById('st-setup').textContent = t.stSetup;
+  document.getElementById('sp-setup').textContent = t.spSetup;
+  document.getElementById('steps-grid').innerHTML = t.steps.map(([h, p], i) => `
+    <div class="step-card"><div class="step-num">${i+1}</div><h3>${h}</h3><p>${p}</p></div>
+  `).join('');
+
+  document.getElementById('sk-layers').textContent = t.skLayers;
+  document.getElementById('st-layers').textContent = t.stLayers;
+  document.getElementById('sp-layers').textContent = t.spLayers;
+  document.getElementById('layers-grid').innerHTML = t.layers.map(([h, p], i) => `
+    <div class="layer-card l${i}"><h3>${h}</h3><p>${p}</p></div>
+  `).join('');
+
+  document.getElementById('sk-maps').textContent = t.skMaps;
+  document.getElementById('st-maps').textContent = t.stMaps;
+  document.getElementById('sp-maps').textContent = t.spMaps;
+  document.getElementById('tab-2d').textContent = t.tab2d;
+  document.getElementById('tab-3d').textContent = t.tab3d;
+  document.getElementById('open-2d').textContent = t.open2d;
+  document.getElementById('open-3d').textContent = t.open3d;
+
+  document.getElementById('sk-formulas').textContent = t.skFormulas;
+  document.getElementById('st-formulas').textContent = t.stFormulas;
+  document.getElementById('sp-formulas').textContent = t.spFormulas;
+
+  document.getElementById('sk-faq').textContent = t.skFaq;
+  document.getElementById('st-faq').textContent = t.stFaq;
+  document.getElementById('sp-faq').textContent = t.spFaq;
+  document.getElementById('faq-list').innerHTML = t.faqs.map(([q, a]) => `
+    <details><summary>${q}</summary><p>${a}</p></details>
+  `).join('');
+
+  document.getElementById('footer-txt').textContent = t.footer;
+  document.getElementById('btn-docs').textContent = lang === 'uk' ? '📖 Як користуватись' : '📖 User Guide';
+  document.getElementById('docs-modal-title').textContent = lang === 'uk' ? '📖 Документація: як користуватись таблицею' : '📖 User Guide: How to Use the Spreadsheet';
+  updateCopyStatus();
+  renderExplorer();
+  renderDocsModal();
+}
+
+const DOCS = {
+  uk: [
+    { id: 'start', title: '1. Перший запуск', h: 'Перший запуск і підключення Monobank',
+      p: 'Таблиця працює повністю у твоєму Google Диску — жодних сторонніх серверів.',
+      li: [
+        'Натисни «Скопіювати таблицю собі» на головній сторінці лендінгу — відкриється Google Sheets із кнопкою «Створити копію».',
+        'Зайди на api.monobank.ua, відскануй QR у додатку Monobank і скопіюй особистий токен (він працює тільки на читання).',
+        'У своїй копії відкрий меню «💰 Фінанси → Підключити Monobank», підтвердь дозволи Google і встав токен.',
+        'Через ліміт Monobank (1 запит на хвилину) історія підтягується поступово у фоні — вкладку можна закривати.'
+      ],
+      tip: 'Порада: поки банк не підключений, у таблиці показані демо-дані. Після підключення вони автоматично заміняться твоїми.' },
+    { id: 'home', title: '2. Вкладка «Головна»', h: 'Головна — твій щоденний екран',
+      p: 'Спроєктована у дві колонки (A і B), щоб зручно відкривалась на телефоні без горизонтального скролу.',
+      li: [
+        'Жовті клітинки можна змінювати: Місяць (B3), Рахунок (B4) та Категорія зблизька (B66).',
+        'Сині посилання ведуть на інші вкладки: «💵 Готівка →», «Рахунки →», «Транзакції →», «Платежі →», «Звіт за рік →».',
+        'Блок «Звідки й куди за місяць» показує баланс на 1-ше число, дохід (ФОП і особисті), податки, витрати, відкладене та підсумок зараз.',
+        'Внизу — топ-10 категорій витрат і «Категорія зблизька» (топ-5 місць, куди пішли гроші).'
+      ],
+      tip: 'Порада: вибери будь-який рахунок у B4 — уся Головна, Транзакції та Звіт за рік одразу покажуть цифри лише по ньому.' },
+    { id: 'tx', title: '3. Транзакції та правила', h: 'Транзакції й автоматичні категорії',
+      p: 'Усі операції з Monobank, Готівки та ручних рахунків збираються сюди в одну базу.',
+      li: [
+        'Зміна категорії в колонці H змінює лише цю одну операцію.',
+        'Якщо поставити галочку «Для всіх схожих» (колонка P) — скрипт запише правило у приховану вкладку «Правила» і надалі сам розпізнаватиме такі оплати.',
+        'Якщо поставити галочку «Регулярний платіж» (колонка R) — операція додасться у вкладку «Платежі».',
+        'Колонки G (сума в грн), I (тип), J (місяць) і O рахуються формулами самі — їх не треба чіпати.'
+      ],
+      tip: 'Порада: перекази людям (включно з родиною) рахуються як витрати у своїй категорії, а податки йдуть окремим рядком.' },
+    { id: 'cash', title: '4. Готівка з телефона', h: 'Швидкий облік готівки',
+      p: 'Вкладка «Готівка» зроблена спеціально для мобільного додатку Google Таблиці.',
+      li: [
+        'Зверху закріплена форма: введи суму (без мінуса), вибери категорію, додай коротку нотатку (зручно надиктувати голосом) і постав галочку «Зберегти».',
+        'Якщо це надходження готівки — постав галочку «Дохід» перед збереженням.',
+        'Кожен запис миттєво дублюється у «Транзакції» під рахунком «Готівка». Виправлення чи видалення рядка теж синхронізується.',
+        'Якщо не вибрати категорію, запис отримає «Нерозібране» — лічильник зверху нагадає розібрати їх пізніше.'
+      ],
+      tip: 'Порада: початковий залишок готівки в гаманці можна один раз задати на вкладці «Рахунки».' },
+    { id: 'bills', title: '5. Платежі, цілі, інвестиції', h: 'Регулярні платежі, цілі та інвестиції',
+      p: 'Додаткові екрани, які самі звіряються з твоїми транзакціями та банками.',
+      li: [
+        'Платежі: додаються тільки людиною (галочка R у Транзакціях або вручну). Таблиця сама знаходить фактичні оплати за назвою й сумою ±25% і ставить статус (Оплачено / Скоро / Очікується / Не оплачено).',
+        'Цілі: прив’яжи ціль до банки або рахунку — прогрес і темп на місяць рахуються автоматично. Дедлайн необов’язковий.',
+        'Інвестиції: вкладення і виплати підтягуються з Транзакцій за ключовим словом, а поточну ринкову вартість можна оновлювати вручну (вона йде на Головну).'
+      ],
+      tip: 'Порада: якщо в Платежах вибрати нагадування «Календар», скрипт створить повторювані події в Google Calendar «Finance» без зазначення сум.' },
+    { id: 'settings', title: '6. Налаштування, пошта, бекап', h: 'Пульт керування, теми та безпека',
+      p: 'Усі параметри зібрані на вкладці «Налаштування» в колонках A:B.',
+      li: [
+        'Валюта (₴ / $ / €): переводить Головну й Рахунки за актуальним курсом Monobank.',
+        'Кольорові теми: 7 готових наборів + режим «Власні кольори» + світла/темна/за часом доби.',
+        'Сповіщення на пошту: один ранковий дайджест у вибраний час + миттєві алерти для важливого (ліміт, мало грошей, прострочений платіж, велика витрата). У листах немає сум і імен.',
+        'Бекап: 1-го числа о 03:00 скрипт сам зберігає .xlsx-копію в папку Google Диска «Finance backup» (тримає до 3 файлів).'
+      ],
+      tip: 'Порада: меню «💰 Фінанси → Зробити бекап зараз» дозволяє зберегти резервну копію в будь-який момент.' },
+    { id: 'link', title: '7. Як змінити посилання шаблону', h: 'Якщо файл шаблону переїде на новий URL',
+      p: 'Цей лендінг можна оновлювати за 10 секунд без знання коду.',
+      li: [
+        'Тимчасово для себе: просто встав нове посилання у поле вгорі сторінки — браузер запам’ятає його автоматично.',
+        'Поділитись конкретною версією: додай у кінець адреси сайту ?sheet=<ID_таблиці> — поле підставиться само.',
+        'Назавжди для всіх: відкрий файл architecture-data.js на GitHub, натисни олівець ✏️, заміни рядок templateUrl і натисни Commit changes.'
+      ],
+      tip: 'Порада: у цьому ж файлі architecture-data.js лежать усі вузли, зв’язки та формули для 2D і 3D мап.' }
+  ],
+  en: [
+    { id: 'start', title: '1. First launch', h: 'First launch & connecting Monobank',
+      p: 'Everything runs inside your own Google Drive — no third-party servers.',
+      li: [
+        'Click "Copy Spreadsheet to My Google Drive" at the top of this page to create your private copy.',
+        'Open api.monobank.ua, scan the QR code in the Monobank app, and copy your read-only personal token.',
+        'In your copy, open "💰 Finance → Connect Monobank", approve Google permissions once, and paste the token.',
+        'Due to Monobank rate limits (1 request/min), statement history loads smoothly in the background — you can close the tab.'
+      ],
+      tip: 'Tip: demo data is shown before connecting. Once connected, it is replaced with your real accounts.' },
+    { id: 'home', title: '2. Home dashboard', h: 'Home — your daily view',
+      p: 'Designed in two columns (A and B) so it fits cleanly on a phone without horizontal scrolling.',
+      li: [
+        'Yellow cells are interactive pickers: Month (B3), Account (B4), and Category close-up (B66).',
+        'Blue links jump straight to Cash, Accounts, Transactions, Payments, and Annual Report.',
+        'The monthly flow block tracks starting balance, income (FOP & personal), taxes, spending, savings, and ending balance.',
+        'Below: top-10 spending categories and a category close-up showing top-5 payees.'
+      ],
+      tip: 'Tip: pick any single account in B4 — Home, Transactions, and Annual Report filter to that account automatically.' },
+    { id: 'tx', title: '3. Transactions & rules', h: 'Transactions & auto-categorization',
+      p: 'All Monobank, Cash, and manual account operations land in one master ledger.',
+      li: [
+        'Editing Category (col H) updates only that single row.',
+        'Checking "For all similar" (col P) saves a rule into the hidden Rules tab so future matching transactions auto-categorize.',
+        'Checking "Recurring payment" (col R) adds the bill to the Payments tab.',
+        'Columns G (UAH amount), I (type), J (month), and O are live ARRAYFORMULA columns — never overwrite them.'
+      ],
+      tip: 'Tip: transfers to people count as spending under their own category; taxes stay on a separate row.' },
+    { id: 'cash', title: '4. Cash on phone', h: 'Fast mobile cash logging',
+      p: 'The Cash tab is built for quick entry inside the Google Sheets mobile app.',
+      li: [
+        'A frozen form sits at the top: enter amount (no minus needed), pick category, dictate a note, and tick "Save".',
+        'Tick "Income" before saving if you received cash.',
+        'Every row mirrors into Transactions under the "Cash" account. Edits and deletions stay in sync.',
+        'Leaving category blank assigns "Unsorted" — a counter at the top reminds you to categorize later.'
+      ],
+      tip: 'Tip: set your starting wallet cash balance once on the Accounts tab.' },
+    { id: 'bills', title: '5. Bills, goals & investments', h: 'Recurring payments, goals & investments',
+      p: 'Dedicated trackers that automatically reconcile with your transactions and jars.',
+      li: [
+        'Payments: added only by you (col R in Transactions or manually). Formulas match actual payments within ±25% and compute status.',
+        'Goals: link a goal to a jar or account to track progress and monthly pace. Deadlines are optional.',
+        'Investments: contributions and payouts pull from Transactions by keyword; update current market value manually (feeds Home).'
+      ],
+      tip: 'Tip: choose "Calendar" reminder in Payments to create amount-free recurring events in the "Finance" Google Calendar.' },
+    { id: 'settings', title: '6. Settings, email & backup', h: 'Control panel, themes & backups',
+      p: 'All preferences live on the Settings tab in columns A:B.',
+      li: [
+        'Display currency (₴ / $ / €): converts Home and Accounts using live Monobank FX rates.',
+        'Color themes: 7 designer palettes + Custom 3-color mode + Light / Dark / Time-of-day.',
+        'Email alerts: one morning digest + urgent alerts (limit, low cash, overdue bill, large expense) with zero amounts or names.',
+        'Backup: on the 1st at 03:00 an .xlsx copy is saved to "Finance backup" on Drive (keeps up to 3 files).'
+      ],
+      tip: 'Tip: run "💰 Finance → Backup now" anytime to trigger an immediate .xlsx backup.' },
+    { id: 'link', title: '7. Updating the template link', h: 'If the template file URL ever changes',
+      p: 'Updating this landing page takes 10 seconds with zero coding.',
+      li: [
+        'Just for yourself: paste the new URL into the input box at the top — your browser remembers it.',
+        'Share a specific file: append ?sheet=<SPREADSHEET_ID> to this page URL.',
+        'For everyone permanently: open architecture-data.js on GitHub, click ✏️ Edit, replace templateUrl, and commit.'
+      ],
+      tip: 'Tip: architecture-data.js also stores every node, wire, and formula for the 2D and 3D maps.' }
+  ]
+};
+
+let activeDocId = 'start';
+function renderDocsModal() {
+  const list = DOCS[lang];
+  const cur = list.find(d => d.id === activeDocId) || list[0];
+  document.getElementById('doc-nav').innerHTML = list.map(d =>
+    `<button class="${d.id === cur.id ? 'active' : ''}" data-doc="${d.id}">${d.title}</button>`
+  ).join('');
+  document.getElementById('doc-nav').querySelectorAll('[data-doc]').forEach(b => {
+    b.addEventListener('click', () => { activeDocId = b.dataset.doc; renderDocsModal(); });
+  });
+  document.getElementById('doc-content').innerHTML = `
+    <h3>${cur.h}</h3>
+    <p>${cur.p}</p>
+    <ul>${cur.li.map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="doc-tip">${cur.tip}</div>
+  `;
+}
+
+const docsModal = document.getElementById('docs-modal');
+document.getElementById('btn-docs').addEventListener('click', () => { renderDocsModal(); docsModal.classList.add('open'); });
+document.getElementById('btn-docs-close').addEventListener('click', () => docsModal.classList.remove('open'));
+docsModal.addEventListener('click', e => { if (e.target === docsModal) docsModal.classList.remove('open'); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') docsModal.classList.remove('open'); });
+
+document.getElementById('btn-lang').addEventListener('click', () => {
+  lang = lang === 'uk' ? 'en' : 'uk';
+  renderAll();
+  syncFrame();
+});
+
+renderAll();
+</script>
+</body>
+</html>
