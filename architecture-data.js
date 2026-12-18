@@ -11,22 +11,24 @@ window.ARCH_DATA = {
   nodes: [
     ['MONO', 0, 'e',   40,  90, -200,  -80, 'Monobank API',    'Monobank API',    '1 хв виписка · 15 хв баланси',    '1m statements · 15m balances',   'Одноразовий токен у User Properties',            'One-time token in User Properties',          'syncMonobank тягне баланси, курси USD/EUR і виписку',        'syncMonobank pulls balances, FX rates & statements'],
     ['CS',   0, 'v',   40, 205,  -40,   95, 'Готівка',         'Cash',            '4 формули · швидкий ввід',        '4 formulas · quick entry',       'Форма зверху або рядки нижче',                   'Top quick form or rows below',               'cashEdited_ дзеркалить рядки в Транзакції; формули рахують залишок', 'cashEdited_ mirrors rows to Transactions; formulas compute balance'],
-    ['SE',   0, 'v',   40, 320,  130,  -70, 'Налаштування',    'Settings',        '56 формул · шини E:H',            '56 formulas · buses E:H',        'Ліміт, сповіщення, мова, валюта, тема/кольори',  'Limit, alerts, language, currency, theme',   'Приховані E:H формують списки місяців, категорій і рахунків', 'Hidden E:H build live lists of months, categories & accounts'],
+    ['SE',   0, 'v',   40, 320,  130,  -70, 'Налаштування',    'Settings',        '56 формул · шини E:H',            '56 formulas · buses E:H',        'Ліміт, сповіщення, мова, валюта, тема, робота й податки', 'Limit, alerts, language, currency, theme, work and taxes',   'Приховані E:H формують списки місяців, категорій і рахунків', 'Hidden E:H build live lists of months, categories & accounts'],
     ['ST',   0, 'v',   40, 445,  220,   85, 'Початок роботи',  'Getting started', '0 формул · онбординг',            '0 formulas · onboarding',        'Гід запуску (нічого вводити не треба)',          'Setup guide (no input needed)',              'Ховається після підключення Monobank',                       'Hidden after connecting Monobank'],
 
     ['TX',   1, 'v',  350,  90, -120,  -20, 'Транзакції',      'Transactions',    'Головна база · 4 ARRAYFORMULA',   'Master ledger · 4 ARRAYFORMULA', 'Категорія (H), схожі (P), регулярний (R)',       'Category (H), similar (P), recurring (R)',   'G: грн · I: тип · J: місяць · O: сума вибраного рахунку',    'G: UAH · I: type · J: month · O: picked account sum'],
     ['AC',   1, 'h',  350, 220,  110,  -90, 'Рахунки (дані)',  'Accounts (data)', 'Прихована · 2 формули',           'Hidden · 2 formulas',            'Початковий баланс ручних рахунків (J)',          'Starting balance for manual accounts (J)',   'Баланси/кредити Monobank + конвертація USD/EUR у грн',       'Monobank balances/credit + UAH FX conversion'],
-    ['CA',   1, 'h',  350, 345,  130,   85, 'Категорії',       'Categories',      'Прихована · 81 формула',          'Hidden · 81 formulas',           'Список категорій, тип, видимість',               'Category list, type, visibility',            'Рахує суми за фільтрами Головної (E3, E4, E8, E9)',          'Sums each category for active Home filters (E3, E4, E8, E9)'],
+    ['CA',   1, 'h',  350, 345,  130,   85, 'Категорії',       'Categories',      'Прихована · 139 формул',          'Hidden · 139 formulas',           'Список категорій, тип, видимість',               'Category list, type, visibility',            'Рахує суми за фільтрами Головної (E3, E4, E8, E9)',          'Sums each category for active Home filters (E3, E4, E8, E9)'],
     ['RU',   1, 'h',  350, 470, -195,  110, 'Правила',         'Rules',           'Прихована · авто-категорії',      'Hidden · auto-categorizer',      'Правила «Опис містить / MCC → категорія»',       '"Description contains / MCC → category"',    'Поповнюється learnCategory_ при галочці P',                   'Appended by learnCategory_ when P is ticked'],
 
-    ['HM',   2, 'v',  690,  65,  -40,  -95, 'Головна',         'Home',            '119 формул · процесор E3:E18',    '119 formulas · engine E3:E18',   '3 фільтри: місяць (B3), рахунок (B4), кат. (B66)', '3 pickers: month (B3), acc (B4), cat (B66)', 'Підсумки, ліміт, топ витрат, найближчий платіж; homePicked_', 'Totals, limit, top spend, next bill; homePicked_'],
+    ['HM',   2, 'v',  690,  65,  -40,  -95, 'Головна',         'Home',            '177 формул · процесор E3:E18',    '177 formulas · engine E3:E18',   '3 фільтри: місяць (B3), рахунок (B4), кат. (B66)', '3 pickers: month (B3), acc (B4), cat (B66)', 'Підсумки, ліміт, топ витрат, найближчий платіж; рядки 83–112: обов’язкове й «Понад норму»', 'Totals, limit, top spend, next bill; rows 83–112: required payments and "Above the norm"'],
     ['HI',   2, 'v',  690, 185, -205,  -20, 'Звіт за рік',     'Annual Report',   '74 формули · 2 роки',             '74 formulas · 2-year compare',   'Вибір 2 років (B3, D3)',                         'Pick 2 years (B3, D3)',                      'Тягне Транзакції (O), Категорії і фільтр Головної',          'Pulls Transactions (O), Categories & Home account filter'],
-    ['SU',   2, 'v',  690, 290,  145,  -65, 'Платежі',         'Payments',        '53 формули · регулярні',          '53 formulas · recurring bills',  'Додаються вручну або галочкою R; період',        'Added manually or via col R; period',        'Шукає фактичні оплати в Транзакціях, рахує дату й B3',       'Matches payments in Transactions, computes date & B3'],
+    ['SU',   2, 'v',  690, 290,  145,  -65, 'Платежі',         'Payments',        '13 формул на рядок · регулярні',  '13 formulas per row · recurring', 'Додаються вручну або галочкою R; період, «Діє з» / «Діє до»', 'Added manually or via col R; period, "Active from" / "Active until"', 'Статус, дата, «Надіслано» і підсумки B3:B6 з Транзакцій; для людей — сума за місяць', 'Status, date, "Sent" and totals B3:B6 from Transactions; people: sum of the month'],
     ['GO',   2, 'v',  690, 395,  195,   75, 'Цілі',            'Goals',           '35 формул · накопичення',         '35 formulas · savings targets',  'Назва, ціль, прив’язка до банки, дедлайн',       'Name, target, linked jar, deadline',         'Тягне баланс із Рахунків (дані) і платежі B3',               'Pulls balance from Accounts (data) & Payments B3'],
-    ['INV',  2, 'v',  690, 500,   20,  110, 'Інвестиції',      'Investments',     '48 формул · портфель',            '48 formulas · portfolio',        'Тип активу, поточна оцінка',                     'Asset type, current market value',           'Тягне вкладення/виплати з Транзакцій, віддає B5 на Головну', 'Pulls flows from Transactions, feeds B5 to Home'],
+    ['INV',  2, 'v',  690, 500,   20,  110, 'Інвестиції',      'Investments',     '68 формул · портфель',            '68 formulas · portfolio',        'Тип активу, поточна оцінка',                     'Asset type, current market value',           'Тягне вкладення/виплати з Транзакцій, віддає B5 на Головну', 'Pulls flows from Transactions, feeds B5 to Home'],
     ['AV',   2, 'v',  690, 605, -145,  105, 'Рахунки',         'Accounts',        'Вітрина + ручна форма',           'Balance view + manual form',     'Ручна форма операцій + початкові баланси',       'Manual tx form + starting balances',         'Перебудовується accountsView_ із Рахунки (дані)',            'Rebuilt by accountsView_ from Accounts (data)'],
 
-    ['MAIL', 3, 'e', 1030, 155, -140,    0, 'Email',           'Email Alerts',    '10_notifications.gs · без сум',   '10_notifications.gs · private',  'Режими в Налаштуваннях (Одразу/Звіт/Вимк)',      'Modes in Settings (Immediate/Digest/Off)',   'Ранковий дайджест + термінові алерти (лише % та •••)',       'Morning digest + urgent alerts (% and ••• only)'],
+    ['PN',   2, 'v',  690, 710,   45,  -30, 'Мій план',        'My plan',         '26 формул · калькулятор',         '26 formulas · calculator',       'Своя цифра, мета, скорочення витрат (C)',        'Own numbers, goal, spending cut (C)',        'Колонка B з таблиці: середнє за 3 останні повні місяці, платежі, банки', 'Column B from the table: averages of the last 3 full months, payments, jars'],
+
+    ['MAIL', 3, 'e', 1030, 155, -140,    0, 'Email',           'Email Alerts',    '10_notifications.gs · без сум',   '10_notifications.gs · private',  'Режими в Налаштуваннях (Одразу / У звіті / Вимкнено)', 'Modes in Settings (Right away / In the report / Off)', 'Щоденний звіт з блоком обов’язкового + термінові листи (без сум)', 'Daily report with the required block + urgent emails (no amounts)'],
     ['CAL',  3, 'e', 1030, 310,   30,  -20, 'Google Calendar', 'Google Calendar', 'Календар «Finance»',              '"Finance" calendar',             'Режим «Календар» у Платежах / дедлайни Цілей',   '"Calendar" in Payments / Goal deadlines',    'paymentsDaily створює події без сум для платежів і цілей',   'paymentsDaily creates amount-free events'],
     ['DRV',  3, 'e', 1030, 465,  185,   25, 'Google Drive',    'Drive Backup',    '17_backup.gs · 1-го о 03:00',     '17_backup.gs · 1st @ 03:00',     'Або меню «Зробити бекап зараз»',                 'Or menu "Backup now"',                       'Експортує .xlsx (до 3 файлів, ротація найстарішого)',        'Exports .xlsx (max 3 files, rotates oldest)']
   ],
@@ -47,7 +49,8 @@ window.ARCH_DATA = {
     ['SE',   'HM',   's', 'Зміна теми/валюти оновлює стиль',    'Theme/currency updates style'],
     ['TX',   'MAIL', 's', 'Велика витрата / тижневий звіт',     'Large expense / weekly digest'],
     ['AC',   'MAIL', 's', 'Мало грошей на картці',              'Low balance alert'],
-    ['SU',   'MAIL', 's', 'Прострочені / скорі платежі',        'Upcoming / overdue bills'],
+    ['SU',   'MAIL', 's', 'Обов’язкове, прострочене, підписки', 'Required, overdue, subscriptions'],
+    ['SE',   'MAIL', 's', 'Режими, день інвойсу, податки ФОП',  'Modes, invoice day, FOP taxes'],
     ['SU',   'CAL',  's', 'Події регулярних платежів',          'Recurring bill events'],
     ['GO',   'CAL',  's', 'Дедлайни цілей',                     'Goal deadlines'],
     ['TX',   'DRV',  's', 'Повний експорт таблиці в .xlsx',     'Full workbook .xlsx backup'],
@@ -61,15 +64,15 @@ window.ARCH_DATA = {
     ['AC',   'HM',   'f', 'Картки, ФОП, банки, кредит',         'Cards, FOP, jars, credit'],
     ['CA',   'HM',   'f', 'Топ категорій (A, F, G)',            'Top categories (A, F, G)'],
     ['SE',   'HM',   'f', 'Ліміт B9, місяць E:F, валюта B49:B50', 'Limit B9, month E:F, FX B49:B50'],
-    ['SU',   'HM',   'f', 'Сума платежів B3 + найближча дата',  'Bills total B3 + next due date'],
+    ['SU',   'HM',   'f', 'Ще заплатити B3, оплачено B5, понад норму, дати', 'Still to pay B3, paid B5, above the norm, dates'],
     ['INV',  'HM',   'f', 'Вартість інвестицій B5',             'Portfolio value B5'],
     ['TX',   'HI',   'f', 'Операції по місяцях і роках (O)',    'Monthly & yearly ops (O)'],
     ['CA',   'HI',   'f', 'Список витратних категорій',         'Expense category list'],
     ['HM',   'HI',   'f', 'Фільтр рахунку B4 / E4',             'Account filter B4 / E4'],
-    ['TX',   'SU',   'f', 'Фактичні оплати (дати й суми)',      'Matched payments'],
+    ['TX',   'SU',   'f', 'Фактичні оплати; для людей — сума за місяць', 'Matched payments; people: sum of the month'],
     ['TX',   'INV',  'f', 'Вкладення і виплати',                'Contributions & payouts'],
     ['AC',   'GO',   'f', 'Баланси банок і рахунків',           'Jar & account balances'],
-    ['SU',   'GO',   'f', 'Місячні платежі B3',                 'Monthly bills B3'],
+    ['SU',   'GO',   'f', 'Ще заплатити цього місяця B3',       'Still to pay this month B3'],
     ['TX',   'CS',   'f', 'Історія готівки за місяць',          'Cash history this month'],
     ['AC',   'CS',   'f', 'Початковий залишок готівки',         'Cash starting balance'],
     ['HM',   'CA',   'f', 'Активні фільтри E3, E4, E8, E9',     'Active filters E3, E4, E8, E9'],
@@ -78,14 +81,20 @@ window.ARCH_DATA = {
     ['CA',   'SE',   'f', 'Активні категорії → G',              'Active categories → G'],
     ['AC',   'SE',   'f', 'Рахунки без банок → H',              'Accounts excl. jars → H'],
 
+    ['TX',   'PN',   'f', 'Середні дохід і витрати за 3 місяці', '3-month income and spending averages'],
+    ['SU',   'PN',   'f', "Обов'язкові й тимчасові платежі",     'Required and temporary payments'],
+    ['AC',   'PN',   'f', 'Гроші в банках',                     'Money in jars'],
+
     // Navigation hyperlinks ('n')
+    ['HM',   'PN',   'n', 'B103: Мій план →',                   'B103: My plan →'],
+    ['PN',   'HM',   'n', 'C1: ← Головна',                      'C1: ← Home'],
     ['HM',   'CS',   'n', 'B1: 💵 Готівка →',                   'B1: 💵 Cash →'],
     ['CS',   'HM',   'n', 'D1: ← Головна',                      'D1: ← Home'],
     ['HM',   'AV',   'n', 'B10: Рахунки →',                     'B10: Accounts →'],
     ['AV',   'HM',   'n', '← Головна',                          '← Home'],
     ['AV',   'TX',   'n', 'B3: Транзакції →',                   'B3: Transactions →'],
     ['HM',   'TX',   'n', 'B18, B65: Транзакції →',             'B18, B65: Transactions →'],
-    ['HM',   'SU',   'n', 'B36, A38: Платежі →',                'B36, A38: Payments →'],
+    ['HM',   'SU',   'n', 'B36, B83, A38: Платежі →',           'B36, B83, A38: Payments →'],
     ['HM',   'HI',   'n', 'B40: Звіт за рік →',                 'B40: Annual Report →'],
 
     // Dropdown validations ('d')
@@ -107,7 +116,9 @@ window.ARCH_DATA = {
       ['B15', 'Усього грошей: Картки + ФОП + Банки + Інвестиції', 'Total money: Cards + FOP + Jars + Investments', '=B11+B12+B13+B14'],
       ['B19', 'Скільки було на початок місяця (відмотує рух назад)', 'Balance on the 1st of month (rewinds later flows)', '=E10-E11-E12'],
       ['B23', 'Різниця на конвертацію валют / власні перекази', 'FX conversion & internal transfers delta', '=B35-(B19+B20-B24-B25-B32)'],
-      ['E14', 'Дата найближчого неоплаченого платежу з Платежів', 'Nearest unpaid due date from Payments', "=MINIFS('Платежі'!I11:I60;'Платежі'!F11:F60;\"<>Оплачено\";'Платежі'!F11:F60;\"<>Неактивний\";'Платежі'!F11:F60;\"<>Скасовано\";'Платежі'!I11:I60;\">0\";'Платежі'!A11:A60;\"<>\")"],
+      ['E14', 'Дата найближчого неоплаченого платежу з Платежів', 'Nearest unpaid due date from Payments', "=MINIFS('Платежі'!I11:I60;'Платежі'!F11:F60;\"<>Оплачено\";'Платежі'!F11:F60;\"<>Неактивний\";'Платежі'!F11:F60;\"<>Скасовано\";'Платежі'!F11:F60;\"<>Згодом\";'Платежі'!I11:I60;\">0\";'Платежі'!A11:A60;\"<>\")"],
+      ['A84:B85', 'Обов’язкове цього місяця: скільки оплачено і скільки ще заплатити', 'Required this month: how much is paid and still to pay', "=N('Платежі'!B5)/$E$17"],
+      ['B104:B110', 'Понад норму по місяцях: цей місяць і три попередні', 'Above the norm by month: this month and three before', "=SUM('Платежі'!Q11:Q60)/$E$17"],
       ['E17:E18', 'Курс і символ вибраної основної валюти (₴ / $ / €)', 'FX rate & symbol of chosen display currency', "=IF(N('Налаштування'!$B$49)>0;'Налаштування'!$B$49;1)"]
     ],
     TX: [
@@ -131,9 +142,11 @@ window.ARCH_DATA = {
       ['B49:B50', 'Активний курс і символ вибраної валюти відображення', 'Active FX divisor & currency symbol', '=IF(LEFT(B26;1)="$";IF(N(B41)>0;B41;1);IF(LEFT(B26;1)="€";IF(N(B42)>0;B42;1);1))']
     ],
     SU: [
-      ['B3', 'Усього обов’язкових платежів до кінця поточного місяця', 'Total active bills due this month', '=SUMPRODUCT((A11:A60<>"")*(I11:I60<>"")*(I11:I60<=EOMONTH(TODAY();0))*(F11:F60<>"Неактивний")*(F11:F60<>"Скасовано");B11:B60)'],
-      ['H11', 'Остання фактична оплата з Транзакцій (за назвою і сумою ±25%)', 'Last matched payment in Transactions (name + ±25% amount)', "=LET(d;MAXIFS('Транзакції'!A2:A;'Транзакції'!C2:C;\"*\"&IF(G11=\"\";A11;G11)&\"*\";'Транзакції'!G2:G;\"<=\"&-B11*0.75;'Транзакції'!G2:G;\">=\"&-B11*1.25);IF(d=0;\"\";d))"],
-      ['F11', 'Авто-статус: Оплачено / Скоро / Очікується / Не оплачено', 'Auto status: Paid / Soon / Upcoming / Overdue', '=IF(K11=TRUE;"Скасовано";IF(I11>EOMONTH(TODAY();0);"Оплачено";IF(I11<TODAY()-14;"Неактивний";IF(I11<TODAY();"Не оплачено";IF(I11-TODAY()<=3;"Скоро";"Очікується")))))']
+      ['B4:B6', 'Обов’язкове за місяць, оплачено і понад норму', 'Required this month, paid, above the norm', '=SUMPRODUCT(U11:U60*B11:B60)'],
+      ['L11:L60', 'Надіслано цього місяця (для людей — сума переказів у межах норми)', 'Sent this month (people: all transfers, up to the norm)', '=IF(N11=1;MAX(0;MIN(B11;P11-…));P11)'],
+      ['B3', 'Ще заплатити до кінця місяця (для людей — без уже надісланого)', 'Still to pay this month (people: minus what is already sent)', '=SUMPRODUCT((A11:A60<>"")*(I11:I60<>"")*(I11:I60<=EOMONTH(TODAY();0))*(F11:F60<>"Неактивний")*(F11:F60<>"Скасовано")*(B11:B60-(N11:N60=1)*L11:L60))'],
+      ['H11', 'Остання оплата з Транзакцій: для людей — останній переказ, решта — за словом і сумою ±25%', 'Last payment in Transactions: people by the last transfer, the rest by word and ±25% amount', "=IF(N11=1;MAXIFS(…;\"<0\");LET(d;MAXIFS('Транзакції'!A2:A;'Транзакції'!C2:C;\"*\"&IF(G11=\"\";A11;G11)&\"*\";'Транзакції'!G2:G;\"<=\"&-B11*0.75;'Транзакції'!G2:G;\">=\"&-B11*1.25);IF(d=0;\"\";d)))"],
+      ['F11', 'Авто-статус: Оплачено / Частково / Не оплачено / Скоро / Очікується / Згодом / Завершено', 'Auto status: Paid / Partly / Not paid / Due soon / Upcoming / Later / Finished', '=IF(K11=TRUE;"Скасовано";IF(AND(W11<>"";W11<=EOMONTH(TODAY();-1));"Завершено";IF(V11>EOMONTH(TODAY();0);"Згодом";IF(I11>EOMONTH(TODAY();0);"Оплачено";IF(AND(N11=1;L11>0);"Частково";…)))))']
     ],
     GO: [
       ['D2', 'Поточний накопичений баланс із прив’язаної банки/рахунку', 'Current saved balance from linked jar/account', "=IF(LEN(A2:A30);IFERROR(VLOOKUP(C2:C30;'Рахунки (дані)'!A2:D30;4;FALSE);0);)"],
@@ -154,6 +167,12 @@ window.ARCH_DATA = {
       ['D3 / D4', 'Витрати та надходження готівкою за поточний місяць', 'Cash spent & received this month', "=SUMIFS('Транзакції'!$D:$D;'Транзакції'!$B:$B;\"Готівка\";'Транзакції'!$D:$D;\"<0\";'Транзакції'!$A:$A;\">=\"&(EOMONTH(TODAY();-1)+1))"],
       ['D5', 'Кількість записів готівкою з категорією «Нерозібране»', 'Count of cash entries marked "Unsorted"', "=COUNTIFS('Транзакції'!$B:$B;\"Готівка\";'Транзакції'!$H:$H;\"Нерозібране\")"]
     ],
+    PN: [
+      ['B4:B9', 'Дохід, обов’язкове, податки, решта витрат і тимчасовий платіж на місяць', 'Income, required, taxes, other spending and the temporary payment per month', '20_plan.gs → planFormulas_()'],
+      ['C16', 'Лишається на місяць, поки є тимчасовий платіж', 'Left per month while the temporary payment lasts', '=C17-IF(D9>0;D8;0)'],
+      ['C17', 'Лишається на місяць після тимчасового платежу', 'Left per month after the temporary payment', '=D4-D5-D6-D7*(1-N(C11))'],
+      ['C18', 'За скільки місяців збереться мета', 'How many months the goal takes', '=IF(D18="";"—";IF(D18=0;"Є";IF(D18>600;"—";D18&" міс.")))']
+    ],
     AV: [
       ['accountsView_()', 'Перебудовує красиву вітрину карток, ФОП і банок з Рахунки (дані)', 'Rebuilds visual cards/FOP/jars showcase from Accounts (data)', '16_manual.gs → accountsView_()'],
       ['addManualTx_()', 'Записує ручну операцію з форми у Транзакції й оновлює баланс', 'Writes manual form entry into Transactions & refreshes balance', '16_manual.gs → avEdited_() → addManualTx_()']
@@ -168,6 +187,9 @@ window.ARCH_DATA = {
     ],
     MAIL: [
       ['paymentsDaily()', 'Щоранку (час із Налаштувань) шле один короткий дайджест', 'Every morning (Settings hour) sends one concise digest', '10_notifications.gs → sendMailHtml_()'],
+      ['requiredBlock_()', 'Обов’язкове за місяць: назви, дати й % понад норму, без сум', 'Required this month: names, dates and % above the norm, no amounts', '19_required.gs → requiredBlock_()'],
+      ['subsCheck_()', 'Підписку списано двічі за місяць або дорожче більш ніж на 10%', 'A subscription charged twice in a month or more than 10% dearer', '19_required.gs → subsCheck_(now)'],
+      ['workReminders_()', 'Інвойс і податки ФОП 3 групи; вимкнено, доки не заповнено Налаштування B35:B38', 'Invoice and FOP group 3 taxes; off until Settings B35:B38 are filled in', '19_required.gs → workReminders_(now)'],
       ['sendUrgent_()', 'Одразу шле алерт при ліміті, малому балансі або великій витраті', 'Sends instant alert on limit, low balance, or large spend', '10_notifications.gs → CRITICAL_ (privacy: % and ••• only)']
     ],
     CAL: [
