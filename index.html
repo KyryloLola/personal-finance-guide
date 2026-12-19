@@ -605,6 +605,7 @@ const T = {
       ['Що робити з іншими банками (Приват, ПУМБ тощо)?', 'Особистого API, як у Monobank, в інших банків немає. Тому в таблиці є ручні рахунки на вкладці «Рахунки» — можна задати початковий баланс і додавати операції вручну або через імпорт CSV.'],
       ['Як додавати регулярні платежі?', 'Тільки вручну: або поставити галочку «Регулярний платіж» (колонка R) у «Транзакціях», або вписати рядок на вкладці «Платежі». Скрипт сам нічого не вигадує — лише звіряє фактичні оплати: рахунки й підписки за сумою ±25%, перекази людям за сумою всього місяця.'],
       ['Як таблиця розуміє, що обов’язкове вже оплачено?', 'Статус ставиться сам за випискою: «Оплачено», «Частково» або «Не оплачено». Людям рахується сума всіх переказів за місяць, тож можна платити частинами. Усе, що більше за суму в «Платежах», видно як «Понад норму» — по кожній людині й за 4 місяці. Підсумок — унизу «Головної».'],
+      ['А якщо я або ШІ-помічник зіпсує формулу?', 'Раз на день скрипт звіряє обчислювані клітинки зі своїм кодом і повертає зіпсовані. Те, що введено в жовті клітинки, лишається. Значення, вписане поверх спискової формули, не видаляється, а лише записується в службовий журнал.'],
       ['Що показує «Мій план»?', 'Це калькулятор. Сіра колонка — цифри з таблиці: доходи й витрати там середні за 3 останні повні місяці з усіх рахунків. У жовту можна вписати свою цифру. Видно, скільки лишається на місяць зараз і після тимчасових платежів та за скільки місяців збереться мета. Порожня жовта клітинка повертає цифру з таблиці.'],
       ['Як працюють сповіщення на пошту і бекап?', 'Листи конфіденційні: у темі немає сум і імен, замість грошей — відсотки або «•••». У блоці обов’язкового видно назви платежів так, як їх вписано в «Платежах». Бекап запускається сам 1-го числа о 03:00 і зберігає .xlsx у папку «Finance backup» на Диску (тримає до 3 останніх файлів).']
     ],
@@ -658,6 +659,7 @@ const T = {
       ['What about other banks?', 'Other Ukrainian banks do not offer a personal read-only API like Monobank. Use manual accounts on the Accounts tab with a starting balance and manual entries or CSV import.'],
       ['How are recurring payments added?', 'Only by you — either check "Recurring payment" (col R) in Transactions or add a row in Payments. Nothing is auto-guessed; formulas match actual payments: bills and subscriptions within ±25%, transfers to people by the total of the month.'],
       ['How does the sheet know a required payment is paid?', 'The status comes from the statement: "Paid", "Partly" or "Not paid". For people, all transfers of the month are added up, so paying in parts works. Anything over the amount in Payments shows as "Above the norm" — per person and for 4 months. The summary is at the bottom of Home.'],
+      ['What if I or an AI assistant break a formula?', 'The script compares the calculated cells with its own code once a day and restores the broken ones. What you typed in the yellow cells stays. A value typed over a list formula is not deleted, only noted in the service log.'],
       ['What does My plan show?', 'It is a calculator. The grey column holds numbers from the table: income and spending there are averages of the last 3 full months, all accounts. The yellow column takes your own number. It shows what is left per month now and after temporary payments, and how many months a goal takes. An empty yellow cell brings the table number back.'],
       ['How do emails and backups work?', 'Emails are privacy-safe: neutral subject, percentages or "•••" instead of amounts. The required block shows payment names as typed in Payments. Backups run on the 1st at 03:00, saving an .xlsx to Drive (max 3 files).']
     ],
@@ -963,11 +965,15 @@ const DOCS = {
         'K (галочка «Скасовано») — вимикає платіж: він стає сірим і перестає рахуватись у місячних сумах B3 і B4.'
       ],
       tip: 'Колонки F (Статус), H (Остання оплата), I (Наступна дата) і L (Надіслано) рахуються самі. Людина в «Платежах» — це той, чиї перекази мають категорію «Сім’я» або «Перекази людям».' },
-    { id: 'goals', title: 'Цілі та Інвестиції', h: 'Цілі (05_checkboxes.gs) та Інвестиції (13_investments.gs)',
+    { id: 'goals', title: 'Цілі та Інвестиції', h: 'Цілі (21_goals.gs) та Інвестиції (13_investments.gs)',
       p: 'Дві вкладки для накопичень і портфеля активів.',
       li: [
         'Цілі → A (Назва): щойно впишеш назву, goStart_ автоматично поставить сьогоднішню дату в колонку G («Старт»).',
         'Цілі → B (Цільова сума), C (Банка або рахунок зі списку), H (Дедлайн — необов’язково): баланс D, прогрес-бар J і темп на місяць I рахуються самі.',
+        'Джерело C: рахунок чи банка, «Інвестиції» або назва платежу — тоді рахується вже сплачене.',
+        'Цілі → L (Що робити): «Накопичити» або «Тримати не менше» — тоді сума B є мінімумом. N (Стан) показує «Норма», «Увага» чи «Важливо».',
+        'Цілі → M (Як повідомляти): одразу листом, у щоденному звіті, у календарі або вимкнено. У сповіщеннях лише відсотки.',
+        'Порядок рядків — це пріоритет: найважливіша ціль зверху.',
         'Інвестиції → A (Назва), B (Тип: ОВДП / Фонд / Депозит / Акції / Інше), C (Ключове слово для пошуку в «Транзакціях»).',
         'Інвестиції → F (Поточна вартість): заповнюється вручну, якщо ринкова ціна відрізняється від «Вкладено − Виплати». Загальна сума B5 йде на Головну (B14).'
       ],
@@ -1069,11 +1075,15 @@ const DOCS = {
         'K ("Cancelled" checkbox) — greys out the row and excludes it from monthly totals B3 and B4.'
       ],
       tip: 'Status (F), last paid date (H), next due date (I) and Sent (L) are all live formulas. A person in Payments is someone whose transfers have the category "Family" or "Transfers to people".' },
-    { id: 'goals', title: 'Goals & Investments', h: 'Goals (05_checkboxes.gs) & Investments (13_investments.gs)',
+    { id: 'goals', title: 'Goals & Investments', h: 'Goals (21_goals.gs) & Investments (13_investments.gs)',
       p: 'Two trackers for savings targets and investment holdings.',
       li: [
         'Goals → A (Name): typing a name triggers goStart_ to stamp today’s date in col G ("Start").',
         'Goals → B (Target), C (Linked jar/account), H (Optional deadline): balance D, progress bar J, and monthly pace I auto-calculate.',
+        'Source C: an account or a jar, "Investments", or a payment name — then the sum already paid is counted.',
+        'Goals → L (What to do): "Save up" or "Keep at least" — then the sum in B is the minimum. N (Status) shows Normal, Attention or Important.',
+        'Goals → M (How to tell): an email right away, the daily report, the calendar, or off. Alerts contain percentages only.',
+        'The row order is the priority: the most important goal is on top.',
         'Investments → A (Name), B (Type), C (Keyword matched in Transactions for contributions & payouts).',
         'Investments → F (Current value): enter manually if market price differs from net contributions. Total B5 feeds Home B14.'
       ],

@@ -259,7 +259,7 @@ flowchart TD
 | **Home** | Visible | Main dashboard | 3 yellow pickers: month (`B3`), account (`B4`), category (`B66`) | 177 formulas + `homeFocus_` script (totals, balances, limit, top spending, next payment, required payments and "Above the norm" in rows 83–112) |
 | **Transactions** | Visible | Master ledger | Category (`H`), "For all similar" (`P`), "Recurring payment" (`R`) | Monobank import + `Cash`/`Accounts` entries + 4 `ARRAYFORMULA` columns (`G, I, J, O`) |
 | **Payments** | Visible | Recurring bills | Name, amount, day, period, reminder, statement word, "Active from" / "Active until", "Cancelled" | Status, next date, "Sent" and totals `B3:B6` from `Transactions`; feeds Calendar, Email & `Home` |
-| **Goals** | Visible | Savings targets | Name, target amount, linked jar/account, start & deadline | Pulls balance from `Accounts (data)` and monthly bills from `Payments` |
+| **Goals** | Visible | Save up or keep at least | Name, sum, source, start & deadline, type, alerts. Row order is the priority | Status Normal / Attention / Important; reads `Investments`, pulls balance from `Accounts (data)` and monthly bills from `Payments` |
 | **My plan** | Visible | Calculator | Optional: your own numbers, a spending cut and a goal (yellow column `C`) | Column `B`: averages of the last 3 full months (all accounts), `Payments`, jars; shows what is left per month and how many months a goal takes |
 | **Investments** | Visible | Portfolio tracker | Asset type, current market value (if different) | Pulls contributions & payouts from `Transactions`, feeds total (`B5`) to `Home` |
 | **Accounts** | Visible | Balance view + manual entry | Manual transaction form + starting balances for manual accounts | Rebuilt by `accountsView_` script from `Accounts (data)` |
@@ -269,3 +269,7 @@ flowchart TD
 | **Accounts (data)** | Hidden | Balance engine | Starting balance for manual accounts (`J`) | Balances & credit limits from Monobank + UAH conversion using `Settings` FX rates |
 | **Categories** | Hidden | Category master | Category list, type, visibility | 139 formulas computing monthly totals per category for the active `Home` filters |
 | **Rules** | Hidden | Auto-categorizer | "Description contains / MCC → category" rules | Automatically appended when "For all similar" is checked in `Transactions` |
+
+
+## Rules for agents
+Calculated cells belong to the script: once a day it compares them with the code and restores broken formulas; inputs are never changed. An agent that sees only cells fills the yellow ones: on Goals these are A, B, C, G, H, L (`Save up` / `Keep at least`) and M (`Right away` / `In the report` / `Calendar` / `Off`). Do not touch D–F, I–K, N, O, Accounts (data), the Monobank operations or the service columns of Settings.

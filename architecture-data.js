@@ -22,7 +22,7 @@ window.ARCH_DATA = {
     ['HM',   2, 'v',  690,  65,  -40,  -95, 'Головна',         'Home',            '177 формул · процесор E3:E18',    '177 formulas · engine E3:E18',   '3 фільтри: місяць (B3), рахунок (B4), кат. (B66)', '3 pickers: month (B3), acc (B4), cat (B66)', 'Підсумки, ліміт, топ витрат, найближчий платіж; рядки 83–112: обов’язкове й «Понад норму»', 'Totals, limit, top spend, next bill; rows 83–112: required payments and "Above the norm"'],
     ['HI',   2, 'v',  690, 185, -205,  -20, 'Звіт за рік',     'Annual Report',   '74 формули · 2 роки',             '74 formulas · 2-year compare',   'Вибір 2 років (B3, D3)',                         'Pick 2 years (B3, D3)',                      'Тягне Транзакції (O), Категорії і фільтр Головної',          'Pulls Transactions (O), Categories & Home account filter'],
     ['SU',   2, 'v',  690, 290,  145,  -65, 'Платежі',         'Payments',        '13 формул на рядок · регулярні',  '13 formulas per row · recurring', 'Додаються вручну або галочкою R; період, «Діє з» / «Діє до»', 'Added manually or via col R; period, "Active from" / "Active until"', 'Статус, дата, «Надіслано» і підсумки B3:B6 з Транзакцій; для людей — сума за місяць', 'Status, date, "Sent" and totals B3:B6 from Transactions; people: sum of the month'],
-    ['GO',   2, 'v',  690, 395,  195,   75, 'Цілі',            'Goals',           '35 формул · накопичення',         '35 formulas · savings targets',  'Назва, ціль, прив’язка до банки, дедлайн',       'Name, target, linked jar, deadline',         'Тягне баланс із Рахунків (дані) і платежі B3',               'Pulls balance from Accounts (data) & Payments B3'],
+    ['GO',   2, 'v',  690, 395,  195,   75, 'Цілі',            'Goals',           'Накопичити або тримати',          'Save up or keep at least',       'Назва, сума, джерело, дедлайн, тип, сповіщення', 'Name, sum, source, deadline, type, alerts',  'Тягне Рахунки (дані), Інвестиції, сплачене з Платежів',       'Reads Accounts (data), Investments, paid sums of Payments'],
     ['INV',  2, 'v',  690, 500,   20,  110, 'Інвестиції',      'Investments',     '68 формул · портфель',            '68 formulas · portfolio',        'Тип активу, поточна оцінка',                     'Asset type, current market value',           'Тягне вкладення/виплати з Транзакцій, віддає B5 на Головну', 'Pulls flows from Transactions, feeds B5 to Home'],
     ['AV',   2, 'v',  690, 605, -145,  105, 'Рахунки',         'Accounts',        'Вітрина + ручна форма',           'Balance view + manual form',     'Ручна форма операцій + початкові баланси',       'Manual tx form + starting balances',         'Перебудовується accountsView_ із Рахунки (дані)',            'Rebuilt by accountsView_ from Accounts (data)'],
 
@@ -52,7 +52,8 @@ window.ARCH_DATA = {
     ['SU',   'MAIL', 's', 'Обов’язкове, прострочене, підписки', 'Required, overdue, subscriptions'],
     ['SE',   'MAIL', 's', 'Режими, день інвойсу, податки ФОП',  'Modes, invoice day, FOP taxes'],
     ['SU',   'CAL',  's', 'Події регулярних платежів',          'Recurring bill events'],
-    ['GO',   'CAL',  's', 'Дедлайни цілей',                     'Goal deadlines'],
+    ['GO',   'CAL',  's', 'Дедлайни й сповіщення цілей',        'Goal deadlines and alerts'],
+    ['GO',   'MAIL', 's', 'Суму зменшено, нижче мінімуму',      'Sum went down, below the minimum'],
     ['TX',   'DRV',  's', 'Повний експорт таблиці в .xlsx',     'Full workbook .xlsx backup'],
 
     // Formulas ('f')
