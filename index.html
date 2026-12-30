@@ -298,25 +298,6 @@
   .wire-chip.n { border-left-color: var(--sage); }
   .wire-chip.d { border-left-color: var(--lav); }
 
-  /* Setup Steps */
-  .steps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-  .step-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px;
-  }
-  .step-num {
-    width: 28px; height: 28px; border-radius: 50%;
-    background: rgba(137, 180, 216, 0.16);
-    color: var(--blue);
-    font-weight: 700; font-size: 13px;
-    display: inline-flex; align-items: center; justify-content: center;
-    margin-bottom: 10px;
-  }
-  .step-card h3 { font-size: 14px; color: #f6f2ea; margin-bottom: 6px; }
-  .step-card p { font-size: 12.5px; color: #c7c2b8; }
-
   /* FAQ */
   .faq-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   details {
@@ -400,7 +381,6 @@
   @media (max-width: 960px) {
     .hero, .explorer, .two-col, .faq-list { grid-template-columns: 1fr; }
     .grid-4 { grid-template-columns: 1fr 1fr; }
-    .steps-grid { grid-template-columns: 1fr; }
     .viewer-frame-wrap { height: 540px; }
   }
   @media (max-width: 560px) {
@@ -431,6 +411,36 @@
   .sd-bar { height: 12px; border-radius: 6px; background: #e3e6eb; overflow: hidden; margin: 8px 0; }
   .sd-bar i { display: block; height: 100%; }
   .sd-note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  /* First run (first-run.js) */
+  .fr-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .fr-path { font: inherit; cursor: pointer; text-align: left; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .fr-path[aria-pressed="true"] { border-color: var(--blue); background: #2b3654; }
+  .fr-path b { display: block; font-size: 16px; margin-bottom: 3px; }
+  .fr-path span { font-size: 13.5px; color: #c7c2b8; }
+  .fr-steps { list-style: none; display: grid; gap: 6px; margin: 0; padding: 0; }
+  .fr-steps button { font: inherit; font-size: 14.5px; cursor: pointer; width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; background: none; color: var(--text); border: 1px solid transparent; border-radius: 10px; padding: 10px; }
+  .fr-steps button[aria-current] { background: #2b3654; border-color: var(--blue); }
+  .fr-path:focus-visible, .fr-steps button:focus-visible, .fr-nav .btn:focus-visible, #fr-copy:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .fr-n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #33405f; font-size: 13px; font-weight: 600; }
+  .fr-steps .done .fr-n { background: #3d6b5e; }
+  .fr-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .fr-nav .btn:disabled { opacity: .4; cursor: default; }
+  .fr-screen { background: #fff; color: #202124; border-radius: 10px; padding: 18px; font-size: 14px; min-height: 220px; }
+  .fr-screen h3 { font-size: 17px; margin-bottom: 8px; }
+  .fr-screen p { margin-bottom: 8px; }
+  .fr-screen small { color: #5f6368; }
+  .fr-hit { display: inline-block; border: 2px solid #1155cc; border-radius: 6px; padding: 3px 10px; color: #1155cc; font-weight: 600; background: #eaf1ff; }
+  .fr-menu { border: 1px solid #dadce0; border-radius: 6px; max-width: 260px; margin-top: 6px; }
+  .fr-menu div { padding: 7px 12px; }
+  .fr-menu .on { background: #eaf1ff; color: #1155cc; font-weight: 600; }
+  .fr-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #e3e6eb; padding: 7px 0; }
+  .fr-why { margin: 12px 0; font-size: 14px; color: #d6d1c7; }
+  #fr-copy[hidden] { display: none; }
+  .fr-safe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+  .fr-safe h3 { font-size: 15px; margin-bottom: 4px; }
+  .fr-safe p { font-size: 13.5px; color: #c7c2b8; }
+  @media (max-width: 760px) { .fr-paths, .fr-safe { grid-template-columns: minmax(0, 1fr); } }
 
   /* Comfortable on a phone: a low menu that scrolls sideways, headings never hidden under it */
   section { scroll-margin-top: 48px; }
@@ -463,7 +473,7 @@
   <div class="nav-in">
     <div class="brand"><span class="brand-dot"></span><span id="nav-brand">Personal Finance with Monobank</span></div>
     <div class="nav-links">
-      <a href="#setup" id="nl-setup">Налаштування</a>
+      <a href="#setup" id="nl-setup">З чого почати</a>
       <a href="#tune" id="nl-tune">Що змінити</a>
       <a href="#faq" id="nl-faq">Питання</a>
       <a href="#layers" id="nl-layers">Як влаштовано</a>
@@ -483,7 +493,7 @@
       <h1 id="hero-title">Особисті фінанси в Google Таблицях — просто й до кожної формули</h1>
       <p class="lead" id="hero-lead">Твоя власна копія таблиці, яка сама підтягує виписку з Monobank, рахує витрати, обов’язкові платежі, ліміти, цілі, інвестиції та готівку. Без сторонніх серверів — усі дані живуть лише у твоєму Google Диску.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#setup" id="hero-cta-1">Почати налаштування ↓</a>
+        <a class="btn btn-primary" href="#setup" id="hero-cta-1">З чого почати ↓</a>
         <a class="btn" href="#tune" id="hero-cta-2">Дивитись 2D / 3D плату</a>
         <a class="btn" href="#formulas" id="hero-cta-3">Заглибитись у формули</a>
       </div>
@@ -509,11 +519,24 @@
   <!-- SETUP GUIDE -->
   <section id="setup">
     <div class="sec-head">
-      <div class="sec-kicker" id="sk-setup">КРОК ЗА КРОКОМ</div>
-      <h2 id="st-setup">Як налаштувати за 3 хвилини</h2>
-      <p id="sp-setup">Усе працює простою мовою і без програмування. Скрипт копіюється разом із таблицею автоматично.</p>
+      <div class="sec-kicker" id="sk-setup"></div>
+      <h2 id="st-setup"></h2>
+      <p id="sp-setup"></p>
     </div>
-    <div class="steps-grid" id="steps-grid"></div>
+    <div class="fr-paths" id="fr-paths"></div>
+    <div class="sd-grid">
+      <div class="sd-card">
+        <ol class="fr-steps" id="fr-steps"></ol>
+        <div class="fr-nav"><button type="button" class="btn" id="fr-back"></button><button type="button" class="btn btn-primary" id="fr-next"></button></div>
+      </div>
+      <div class="sd-card" aria-live="polite">
+        <div class="sd-cap" id="fr-cap"></div>
+        <div class="fr-screen" id="fr-screen"></div>
+        <p class="fr-why" id="fr-why"></p>
+        <button type="button" class="btn btn-primary" id="fr-copy"></button>
+      </div>
+    </div>
+    <div class="fr-safe" id="fr-safe"></div>
   </section>
 
   <!-- SETTINGS WITHOUT CODE (settings-demo.js) -->
@@ -606,6 +629,7 @@
 </div>
 
 <script src="./architecture-data.js"></script>
+<script src="./first-run.js"></script>
 <script src="./settings-demo.js"></script>
 <script>
 let lang = 'uk';
@@ -618,32 +642,24 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 
 const T = {
   uk: {
-    nl: { setup: 'Налаштування', layers: 'Як влаштовано', maps: '2D / 3D мапи', formulas: 'Формули', faq: 'Питання' },
+    nl: { setup: 'З чого почати', layers: 'Як влаштовано', maps: '2D / 3D мапи', formulas: 'Формули', faq: 'Питання' },
     pill: '● Простий гід · 14 вкладок · Повна прозорість',
     title: 'Особисті фінанси в Google Таблицях — просто й до кожної формули',
     lead: 'Твоя власна копія таблиці, яка сама підтягує виписку з Monobank, рахує витрати, обов’язкові платежі, ліміти, цілі, інвестиції та готівку. Без сторонніх серверів — усі дані живуть лише у твоєму Google Диску.',
-    cta1: 'Почати налаштування ↓', cta2: 'Що можна змінити самому', cta3: 'Заглибитись у формули',
+    cta1: 'З чого почати ↓', cta2: 'Що можна змінити самому', cta3: 'Заглибитись у формули',
     copyTitle: 'Скопіювати таблицю собі за 1 клік',
     copyDesc: 'Встав посилання на файл шаблону (або залиш стандартне) — кнопка одразу відкриє копіювання у твій Google Диск.',
     copyBtn: 'Скопіювати таблицю собі в Google Диск →',
     resetUrl: 'Стандартне посилання',
     urlOk: id => `ID: ${id.slice(0,8)}…${id.slice(-4)} · готово до копіювання`,
     urlBad: 'Не схоже на посилання Google Таблиць — встав URL із /d/... або сам ID',
-    skSetup: 'КРОК ЗА КРОКОМ', stSetup: 'Як налаштувати за 3 хвилини', spSetup: 'Усе працює простою мовою і без програмування. Скрипт копіюється разом із таблицею автоматично.',
-    steps: [
-      ['Скопіюй таблицю', 'Натисни кнопку вгорі — Google створить твою особисту копію на Диску. Оригінал шаблону залишається чистим.'],
-      ['Візьми токен Monobank', 'Зайди на api.monobank.ua, підтвердь вхід у додатку й скопіюй особистий токен. Він дає доступ тільки на читання.'],
-      ['Підключи банк у меню', 'У своїй копії відкрий меню «💰 Фінанси → Підключити Monobank» і встав токен. Google один раз попросить дозвіл для твого скрипту.'],
-      ['Почекай історію', 'Скрипт сам підтягне баланси й виписку (по 1 рахунку щохвилини через ліміт банку). Вкладка «Початок роботи» сховається сама.'],
-      ['Налаштуй під себе', 'У «Налаштуваннях» задай місячний ліміт, основну валюту (₴ / $ / €), спокійну тему кольорів і ранкові сповіщення.']
-    ],
     skLayers: 'ДЛЯ ДОПИТЛИВИХ · ДАЛІ НЕОБОВ’ЯЗКОВО', stLayers: 'Як усе влаштовано — 4 рівні «електронної плати»',
     spLayers: 'Головне правило: сирі цифри заходять з одного боку й лягають у центр, а всі дашборди зверху лише читають їх живими формулами.',
     layers: [
       ['1. Точки входу', 'Monobank API (щохвилини), вкладка «Готівка», ручна форма в «Рахунках» та «Налаштування» (ліміт, валюта, тема).'],
       ['2. Ядро даних', '«Транзакції» (усі операції) + 3 приховані тех-вкладки: «Рахунки (дані)», «Категорії» та «Правила» авто-категоризації.'],
       ['3. Екрани та звіти', '«Головна» (177 формул), «Звіт за рік», «Платежі», «Цілі», калькулятор «Мій план», «Інвестиції» і вітрина «Рахунки» — читають ядро.'],
-      ['4. Зовнішні виходи', 'Email-звіт без сум (раз на день, коли є новини), події в Google Calendar «Finance» та щомісячний .xlsx бекап на Drive.']
+      ['4. Зовнішні виходи', 'Щоденний Email-звіт без сум, події в Google Calendar «Finance» та щомісячний .xlsx бекап на Drive.']
     ],
     skMaps: 'ІНТЕРАКТИВНІ СХЕМИ', stMaps: 'Жива 2D-плата і 3D-мапа потоків',
     spMaps: 'Клікни на будь-яку вкладку прямо на схемі, щоб підсвітити її входи, виходи та точні формули. Обидва графіки читають один компактний файл docs/architecture-data.js.',
@@ -667,37 +683,29 @@ const T = {
       ['Як таблиця розуміє, що обов’язкове вже оплачено?', 'Статус ставиться сам за випискою: «Оплачено», «Частково» або «Не оплачено». Людям рахується сума всіх переказів за місяць, тож можна платити частинами. Усе, що більше за суму в «Платежах», видно як «Понад норму» — по кожній людині й за 4 місяці. Підсумок — унизу «Головної».'],
       ['А якщо я або ШІ-помічник зіпсує формулу?', 'Раз на день скрипт звіряє обчислювані клітинки зі своїм кодом і повертає зіпсовані. Те, що введено в жовті клітинки, лишається. Значення, вписане поверх спискової формули, не видаляється, а лише записується в службовий журнал.'],
       ['Що показує «Мій план»?', 'Це калькулятор. Сіра колонка — цифри з таблиці: доходи й витрати там середні за 3 останні повні місяці з усіх рахунків. У жовту можна вписати свою цифру. Видно, скільки лишається на місяць зараз і після тимчасових платежів та за скільки місяців збереться мета. Мета за замовчуванням — подушка на 3 місяці: витрати попереднього місяця, податки, частка рідких платежів і відкладене, помножені на 3. Порожня жовта клітинка повертає цифру з таблиці.'],
-      ['Як працюють сповіщення на пошту і бекап?', 'Приходить не більше одного звіту на день і лише тоді, коли є новини. Час у «Налаштуваннях» — це година, у межах якої Google надсилає лист: 08:00 означає між 8:00 і 9:00. Велика витрата приходить окремим листом одразу після імпорту. Листи конфіденційні: у темі немає сум і імен, замість грошей — відсотки або «•••». У блоці обов’язкового видно назви платежів так, як їх вписано в «Платежах». Бекап запускається сам 1-го числа о 03:00 і зберігає .xlsx у папку «Finance backup» на Диску (тримає до 3 останніх файлів).']
+      ['Як працюють сповіщення на пошту і бекап?', 'Щодня приходить один звіт, а в день без новин він зовсім короткий. Час у «Налаштуваннях» — це година, у межах якої Google надсилає лист: 08:00 означає між 8:00 і 9:00. Велика витрата приходить окремим листом одразу після імпорту. Листи конфіденційні: у темі немає сум і імен, замість грошей — відсотки або «•••». У блоці обов’язкового видно назви платежів так, як їх вписано в «Платежах». Бекап запускається сам 1-го числа о 03:00 і зберігає .xlsx у папку «Finance backup» на Диску (тримає до 3 останніх файлів).']
     ],
     footer: 'Personal Finance with Monobank · Працює офлайн · Єдине джерело даних для схем: docs/architecture-data.js'
   },
   en: {
-    nl: { setup: 'Setup', layers: 'How it works', maps: '2D / 3D Maps', formulas: 'Formulas', faq: 'FAQ' },
+    nl: { setup: 'Where to start', layers: 'How it works', maps: '2D / 3D Maps', formulas: 'Formulas', faq: 'FAQ' },
     pill: '● Plain-language guide · 14 tabs · Full transparency',
     title: 'Personal Finance in Google Sheets — Clear Down to Every Formula',
     lead: 'Your own spreadsheet copy that pulls Monobank statements automatically and tracks spending, required payments, limits, goals, investments, and cash. No external servers — everything lives strictly in your Google Drive.',
-    cta1: 'Start 3-min setup ↓', cta2: 'What you can change', cta3: 'Drill into formulas',
+    cta1: 'Where to start ↓', cta2: 'What you can change', cta3: 'Drill into formulas',
     copyTitle: 'Copy the Spreadsheet in 1 Click',
     copyDesc: 'Paste any template Google Sheets URL (or keep the default) — the button immediately opens a clean copy into your Google Drive.',
     copyBtn: 'Copy Spreadsheet to My Google Drive →',
     resetUrl: 'Default template link',
     urlOk: id => `ID: ${id.slice(0,8)}…${id.slice(-4)} · ready to copy`,
     urlBad: 'Not a valid Google Sheets link — paste a URL with /d/... or a bare sheet ID',
-    skSetup: 'STEP BY STEP', stSetup: 'Set up in 3 minutes', spSetup: 'Plain language, zero coding required. The Apps Script copies automatically with the spreadsheet.',
-    steps: [
-      ['Copy the sheet', 'Click the button above — Google creates your private copy in Drive. The original template stays untouched.'],
-      ['Get Monobank token', 'Open api.monobank.ua, approve in the Monobank app, and copy your personal token. It is strictly read-only.'],
-      ['Connect via menu', 'In your copy, open "💰 Finance → Connect Monobank" and paste the token. Approve Google permissions once for your own script.'],
-      ['Wait for history', 'The script pulls balances and statements in the background (1 account/min due to bank limits). "Getting started" hides automatically.'],
-      ['Tune preferences', 'In Settings, set your monthly limit, main currency (₴ / $ / €), calm color theme, and morning email digest.']
-    ],
     skLayers: 'FOR THE CURIOUS · OPTIONAL FROM HERE', stLayers: 'How it works — 4 Circuit Board Layers',
     spLayers: 'Core principle: raw numbers enter on one side and land in the center core; every dashboard on top only reads them via live formulas.',
     layers: [
       ['1. Data Entry', 'Monobank API (every min), Cash tab, manual form in Accounts, and Settings (limit, currency, theme).'],
       ['2. Data Core', 'Transactions (master ledger) + 3 hidden service tabs: Accounts (data), Categories, and Rules for auto-categorization.'],
       ['3. Views & Reports', 'Home (177 formulas), Annual Report, Payments, Goals, the My plan calculator, Investments, and Accounts view — all read the core.'],
-      ['4. External Outputs', 'Email report with no amounts (once a day, when there is news), Google Calendar "Finance" events, and monthly .xlsx Drive backups.']
+      ['4. External Outputs', 'Daily Email report with no amounts, Google Calendar "Finance" events, and monthly .xlsx Drive backups.']
     ],
     skMaps: 'INTERACTIVE DIAGRAMS', stMaps: 'Live 2D Circuit & 3D Layered Map',
     spMaps: 'Click any tab on the diagram to isolate its wires and inspect exact formulas. Both maps read one compact file: docs/architecture-data.js.',
@@ -721,7 +729,7 @@ const T = {
       ['How does the sheet know a required payment is paid?', 'The status comes from the statement: "Paid", "Partly" or "Not paid". For people, all transfers of the month are added up, so paying in parts works. Anything over the amount in Payments shows as "Above the norm" — per person and for 4 months. The summary is at the bottom of Home.'],
       ['What if I or an AI assistant break a formula?', 'The script compares the calculated cells with its own code once a day and restores the broken ones. What you typed in the yellow cells stays. A value typed over a list formula is not deleted, only noted in the service log.'],
       ['What does My plan show?', 'It is a calculator. The grey column holds numbers from the table: income and spending there are averages of the last 3 full months, all accounts. The yellow column takes your own number. It shows what is left per month now and after temporary payments, and how many months a goal takes. The default goal is a 3-month cushion: spending of the previous month, taxes, a share of rare payments and money put aside, times 3. An empty yellow cell brings the table number back.'],
-      ['How do emails and backups work?', 'At most one report a day, and only when there is news. The time in Settings is the hour within which Google sends it: 08:00 means between 8:00 and 9:00. A large expense comes as a separate email right after the import. Emails are privacy-safe: neutral subject, percentages or "•••" instead of amounts. The required block shows payment names as typed in Payments. Backups run on the 1st at 03:00, saving an .xlsx to Drive (max 3 files).']
+      ['How do emails and backups work?', 'One report comes every day; on a day without news it is very short. The time in Settings is the hour within which Google sends it: 08:00 means between 8:00 and 9:00. A large expense comes as a separate email right after the import. Emails are privacy-safe: neutral subject, percentages or "•••" instead of amounts. The required block shows payment names as typed in Payments. Backups run on the 1st at 03:00, saving an .xlsx to Drive (max 3 files).']
     ],
     footer: 'Personal Finance with Monobank · Works offline · Single source of truth: docs/architecture-data.js'
   }
@@ -917,12 +925,7 @@ function renderAll() {
   document.getElementById('btn-copy-sheet').textContent = t.copyBtn;
   document.getElementById('btn-reset-url').textContent = t.resetUrl;
 
-  document.getElementById('sk-setup').textContent = t.skSetup;
-  document.getElementById('st-setup').textContent = t.stSetup;
-  document.getElementById('sp-setup').textContent = t.spSetup;
-  document.getElementById('steps-grid').innerHTML = t.steps.map(([h, p], i) => `
-    <div class="step-card"><div class="step-num">${i+1}</div><h3>${h}</h3><p>${p}</p></div>
-  `).join('');
+  renderFirstRun(lang);
 
   document.getElementById('sk-layers').textContent = t.skLayers;
   document.getElementById('st-layers').textContent = t.stLayers;
