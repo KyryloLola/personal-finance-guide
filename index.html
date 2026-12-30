@@ -626,9 +626,9 @@
   </div>
 </div>
 
-<script src="./architecture-data.js"></script>
-<script src="./first-run.js"></script>
-<script src="./settings-demo.js"></script>
+<script src="./architecture-data.js?v=20261230b"></script>
+<script src="./first-run.js?v=20261230b"></script>
+<script src="./settings-demo.js?v=20261230b"></script>
 <script>
 let lang = window.pfLang.get();
 let activeMap = '2d';
@@ -795,7 +795,7 @@ document.getElementById('btn-copy-sheet').addEventListener('click', () => {
 // Map switcher
 function syncFrame() {
   const file = activeMap === '2d' ? 'architecture-map-2d.html' : 'architecture-map-3d.html';
-  document.getElementById('map-frame').src = `./${file}?embed=1&lang=${lang}`;
+  document.getElementById('map-frame').src = `./${file}?embed=1&lang=${lang}&v=20261230b`;
 }
 document.querySelectorAll('[data-map]').forEach(b => {
   b.addEventListener('click', () => {
