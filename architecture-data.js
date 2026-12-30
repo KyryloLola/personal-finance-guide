@@ -206,3 +206,17 @@ window.ARCH_DATA = {
     ]
   }
 };
+
+// Language of the landing and the maps: ?lang=uk|en, then the last choice, then English.
+window.pfLang = {
+  get() {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'uk' || q === 'en') return q;
+    try { return localStorage.getItem('pf_lang') === 'uk' ? 'uk' : 'en'; } catch (e) { return 'en'; }
+  },
+  set(lang) {
+    try { localStorage.setItem('pf_lang', lang); } catch (e) {}
+    const u = new URL(location.href);
+    if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); history.replaceState(null, '', u); }
+  }
+};

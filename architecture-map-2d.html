@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -222,18 +222,18 @@
   <div class="title-wrap">
     <span class="dot"></span>
     <div>
-      <h1 id="hdr-title">Personal Finance with Monobank — 2D-плата</h1>
-      <div class="subtitle" id="hdr-sub">Клік по вузлу = підсвітка зв'язків і точні формули · Колесо = зум · Тягни = рух</div>
+      <h1 id="hdr-title">Personal Finance with Monobank — 2D Circuit Map</h1>
+      <div class="subtitle" id="hdr-sub">Click any node for wires & exact formulas · Scroll = zoom · Drag = pan</div>
     </div>
   </div>
   <div class="controls">
-    <a class="btn-link" href="./index.html" id="btn-home">← Гід</a>
-    <button class="active" data-filter="all" id="btn-all">Усі зв'язки</button>
-    <button data-filter="formula" id="btn-formula"><span class="swatch" style="background:var(--formula)"></span>Формули</button>
+    <a class="btn-link" href="./index.html" id="btn-home">← Guide</a>
+    <button class="active" data-filter="all" id="btn-all">All wires</button>
+    <button data-filter="formula" id="btn-formula"><span class="swatch" style="background:var(--formula)"></span>Formulas</button>
     <button data-filter="script" id="btn-script"><span class="swatch" style="background:var(--script)"></span>Apps Script</button>
-    <button data-filter="nav" id="btn-nav"><span class="swatch" style="background:var(--nav)"></span>Навігація</button>
-    <button data-filter="dropdown" id="btn-dropdown"><span class="swatch" style="background:var(--dropdown)"></span>Списки</button>
-    <button id="btn-reset">⟲ Скинути</button>
+    <button data-filter="nav" id="btn-nav"><span class="swatch" style="background:var(--nav)"></span>Links</button>
+    <button data-filter="dropdown" id="btn-dropdown"><span class="swatch" style="background:var(--dropdown)"></span>Dropdowns</button>
+    <button id="btn-reset">⟲ Reset</button>
     <button id="btn-lang">UA / EN</button>
   </div>
 </header>
@@ -262,10 +262,10 @@
       </g>
     </svg>
     <div class="legend" id="legend">
-      <span><i class="swatch" style="background:var(--formula)"></i> <b id="leg-f">Формули</b></span>
+      <span><i class="swatch" style="background:var(--formula)"></i> <b id="leg-f">Formulas</b></span>
       <span><i class="swatch" style="background:var(--script)"></i> <b id="leg-s">Apps Script</b></span>
-      <span><i class="swatch" style="background:var(--nav)"></i> <b id="leg-n">Лінки #gid=</b></span>
-      <span><i class="swatch" style="background:var(--dropdown)"></i> <b id="leg-d">Списки</b></span>
+      <span><i class="swatch" style="background:var(--nav)"></i> <b id="leg-n">Links</b></span>
+      <span><i class="swatch" style="background:var(--dropdown)"></i> <b id="leg-d">Dropdowns</b></span>
     </div>
   </div>
   <aside id="inspector"></aside>
@@ -275,7 +275,7 @@
 <script>
 const params = new URLSearchParams(location.search);
 if (params.get('embed') === '1') document.body.classList.add('embed');
-let lang = params.get('lang') === 'en' ? 'en' : 'uk';
+let lang = window.pfLang.get();
 let activeFilter = 'all';
 let selectedId = params.get('node') || null;
 
@@ -369,7 +369,9 @@ function edgePath(e, idx) {
 
 function render() {
   const t = UI[lang];
+  document.documentElement.lang = lang;
   document.getElementById('btn-home').textContent = t.home;
+  document.getElementById('btn-home').href = './index.html?lang=' + lang;
   document.getElementById('hdr-title').textContent = t.title;
   document.getElementById('hdr-sub').textContent = t.sub;
   document.getElementById('btn-all').textContent = t.all;
@@ -509,7 +511,7 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
   applyTransform(); render();
 });
-document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'uk' ? 'en' : 'uk'; render(); });
+document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'uk' ? 'en' : 'uk'; window.pfLang.set(lang); render(); });
 
 render();
 </script>

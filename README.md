@@ -3,7 +3,8 @@
 🌐 **Live interactive landing page:** https://kyrylolola.github.io/personal-finance-guide/
 
 Direct links:
-- **Interactive Guide & Setup (UA / EN):** https://kyrylolola.github.io/personal-finance-guide/
+- **Interactive Guide & Setup (English):** https://kyrylolola.github.io/personal-finance-guide/
+- **Українською:** https://kyrylolola.github.io/personal-finance-guide/?lang=uk
 - **2D Circuit Map (formulas, links & triggers):** https://kyrylolola.github.io/personal-finance-guide/architecture-map-2d.html
 - **3D Layered Map (4 levels):** https://kyrylolola.github.io/personal-finance-guide/architecture-map-3d.html
 - **Handbook (Ukrainian):** [ARCHITECTURE_GUIDE_UK.md](./ARCHITECTURE_GUIDE_UK.md)

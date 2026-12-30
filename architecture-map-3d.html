@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -129,18 +129,18 @@
   <div class="title-wrap">
     <span class="dot"></span>
     <div>
-      <h1 id="hdr-title">Personal Finance with Monobank — 3D-мапа (Lo-Fi)</h1>
-      <div class="sub" id="hdr-sub">Плавне обертання мишкою · Колесо = зум · Клік по вузлу = формули й потоки</div>
+      <h1 id="hdr-title">Personal Finance with Monobank — 3D Map (Lo-Fi)</h1>
+      <div class="sub" id="hdr-sub">Smooth drag = orbit · Scroll = zoom · Click node = formulas & flows</div>
     </div>
   </div>
   <div class="controls">
-    <a class="btn-link" href="./index.html" id="btn-home">← Гід</a>
-    <button class="active" data-filter="all" id="btn-all">Усі потоки</button>
-    <button data-filter="formula" id="btn-formula"><span class="swatch" style="background:var(--formula)"></span>Формули</button>
+    <a class="btn-link" href="./index.html" id="btn-home">← Guide</a>
+    <button class="active" data-filter="all" id="btn-all">All flows</button>
+    <button data-filter="formula" id="btn-formula"><span class="swatch" style="background:var(--formula)"></span>Formulas</button>
     <button data-filter="script" id="btn-script"><span class="swatch" style="background:var(--script)"></span>Apps Script</button>
-    <button data-filter="nav" id="btn-nav"><span class="swatch" style="background:var(--nav)"></span>Навігація</button>
-    <button id="btn-orbit" class="active">⟳ Спокійне обертання</button>
-    <button id="btn-reset">⟲ Скинути</button>
+    <button data-filter="nav" id="btn-nav"><span class="swatch" style="background:var(--nav)"></span>Links</button>
+    <button id="btn-orbit" class="active">⟳ Gentle orbit</button>
+    <button id="btn-reset">⟲ Reset</button>
     <button id="btn-lang">UA / EN</button>
   </div>
 </header>
@@ -149,10 +149,10 @@
   <div class="stage">
     <canvas id="c"></canvas>
     <div class="hud">
-      <span><i class="swatch" style="background:#89b4d8"></i> <b id="l0">1. Входи</b></span>
-      <span><i class="swatch" style="background:#b4a7d6"></i> <b id="l1">2. Ядро</b></span>
-      <span><i class="swatch" style="background:#8ec0a9"></i> <b id="l2">3. Екрани</b></span>
-      <span><i class="swatch" style="background:#d9a46f"></i> <b id="l3">4. Виходи</b></span>
+      <span><i class="swatch" style="background:#89b4d8"></i> <b id="l0">1. Entry</b></span>
+      <span><i class="swatch" style="background:#b4a7d6"></i> <b id="l1">2. Core</b></span>
+      <span><i class="swatch" style="background:#8ec0a9"></i> <b id="l2">3. Views</b></span>
+      <span><i class="swatch" style="background:#d9a46f"></i> <b id="l3">4. Outputs</b></span>
     </div>
   </div>
   <aside id="inspector"></aside>
@@ -162,7 +162,7 @@
 <script>
 const params = new URLSearchParams(location.search);
 if (params.get('embed') === '1') document.body.classList.add('embed');
-let lang = params.get('lang') === 'en' ? 'en' : 'uk';
+let lang = window.pfLang.get();
 let filter = 'all';
 let selectedId = params.get('node') || null;
 let hoverId = null;
@@ -430,7 +430,9 @@ canvas.addEventListener('wheel', e => {
 
 function updateChrome() {
   const t = UI[lang];
+  document.documentElement.lang = lang;
   document.getElementById('btn-home').textContent = t.home;
+  document.getElementById('btn-home').href = './index.html?lang=' + lang;
   document.getElementById('hdr-title').textContent = t.title;
   document.getElementById('hdr-sub').textContent = t.sub;
   document.getElementById('btn-all').textContent = t.all;
@@ -505,7 +507,7 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
   renderInspector();
 });
-document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'uk' ? 'en' : 'uk'; updateChrome(); });
+document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'uk' ? 'en' : 'uk'; window.pfLang.set(lang); updateChrome(); });
 
 updateChrome();
 loop();

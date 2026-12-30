@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Personal Finance with Monobank — Інтерактивний гід та архітектура</title>
+<title>Personal Finance with Monobank — Interactive Guide &amp; Architecture</title>
 <style>
   :root {
     --bg: #12151f;
@@ -473,13 +473,13 @@
   <div class="nav-in">
     <div class="brand"><span class="brand-dot"></span><span id="nav-brand">Personal Finance with Monobank</span></div>
     <div class="nav-links">
-      <a href="#setup" id="nl-setup">З чого почати</a>
-      <a href="#tune" id="nl-tune">Що змінити</a>
-      <a href="#faq" id="nl-faq">Питання</a>
-      <a href="#layers" id="nl-layers">Як влаштовано</a>
-      <a href="#maps" id="nl-maps">2D / 3D мапи</a>
-      <a href="#formulas" id="nl-formulas">Формули</a>
-      <button class="btn" id="btn-docs">📖 Як користуватись</button>
+      <a href="#setup" id="nl-setup">Where to start</a>
+      <a href="#tune" id="nl-tune">What to change</a>
+      <a href="#faq" id="nl-faq">FAQ</a>
+      <a href="#layers" id="nl-layers">How it works</a>
+      <a href="#maps" id="nl-maps">2D / 3D Maps</a>
+      <a href="#formulas" id="nl-formulas">Formulas</a>
+      <button class="btn" id="btn-docs">📖 User Guide</button>
       <button class="btn" id="btn-lang">UA / EN</button>
     </div>
   </div>
@@ -489,30 +489,30 @@
   <!-- HERO + COPY WIDGET -->
   <section class="hero">
     <div>
-      <div class="pill" id="hero-pill">● Простий гід · 14 вкладок · Повна прозорість</div>
-      <h1 id="hero-title">Особисті фінанси в Google Таблицях — просто й до кожної формули</h1>
-      <p class="lead" id="hero-lead">Твоя власна копія таблиці, яка сама підтягує виписку з Monobank, рахує витрати, обов’язкові платежі, ліміти, цілі, інвестиції та готівку. Без сторонніх серверів — усі дані живуть лише у твоєму Google Диску.</p>
+      <div class="pill" id="hero-pill">● Plain-language guide · 14 tabs · Full transparency</div>
+      <h1 id="hero-title">Personal Finance in Google Sheets — Clear Down to Every Formula</h1>
+      <p class="lead" id="hero-lead">Your own spreadsheet copy that pulls Monobank statements automatically and tracks spending, required payments, limits, goals, investments, and cash. No external servers — everything lives strictly in your Google Drive.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#setup" id="hero-cta-1">З чого почати ↓</a>
-        <a class="btn" href="#tune" id="hero-cta-2">Дивитись 2D / 3D плату</a>
-        <a class="btn" href="#formulas" id="hero-cta-3">Заглибитись у формули</a>
+        <a class="btn btn-primary" href="#setup" id="hero-cta-1">Where to start ↓</a>
+        <a class="btn" href="#tune" id="hero-cta-2">What you can change</a>
+        <a class="btn" href="#formulas" id="hero-cta-3">Drill into formulas</a>
       </div>
     </div>
 
     <div class="copy-card">
-      <h3 id="copy-title">Скопіювати таблицю собі за 1 клік</h3>
-      <p class="small" id="copy-desc">Встав посилання на файл шаблону (або залиш стандартне) — кнопка одразу відкриє копіювання у твій Google Диск.</p>
+      <h3 id="copy-title">Copy the Spreadsheet in 1 Click</h3>
+      <p class="small" id="copy-desc">Paste any template Google Sheets URL (or keep the default) — the button immediately opens a clean copy into your Google Drive.</p>
       <div class="input-row">
         <input type="text" id="sheet-url" spellcheck="false" autocomplete="off" />
       </div>
       <div class="copy-status" id="copy-status">
         <span id="copy-status-txt"></span>
         <span style="display:inline-flex;gap:10px;align-items:center">
-          <a class="link-reset" id="btn-open-sheet" href="#" target="_blank" rel="noopener">Відкрити таблицю ↗</a>
-          <button class="link-reset" id="btn-reset-url" style="display:none">Скинути</button>
+          <a class="link-reset" id="btn-open-sheet" href="#" target="_blank" rel="noopener">Open sheet ↗</a>
+          <button class="link-reset" id="btn-reset-url" style="display:none">Default template link</button>
         </span>
       </div>
-      <button class="btn btn-primary copy-btn-full" id="btn-copy-sheet">Скопіювати таблицю собі в Google Диск →</button>
+      <button class="btn btn-primary copy-btn-full" id="btn-copy-sheet">Copy Spreadsheet to My Google Drive →</button>
     </div>
   </section>
 
@@ -556,9 +556,9 @@
   <!-- FAQ -->
   <section id="faq">
     <div class="sec-head">
-      <div class="sec-kicker" id="sk-faq">ЧАСТІ ПИТАННЯ</div>
-      <h2 id="st-faq">Важливі моменти простою мовою</h2>
-      <p id="sp-faq">Короткі відповіді про безпеку, інші банки, готівку, регулярні платежі й резервні копії.</p>
+      <div class="sec-kicker" id="sk-faq">FAQ</div>
+      <h2 id="st-faq">Key details in plain language</h2>
+      <p id="sp-faq">Short answers about security, other banks, cash tracking, recurring bills, and backups.</p>
     </div>
     <div class="faq-list" id="faq-list"></div>
   </section>
@@ -566,9 +566,9 @@
   <!-- 4 LAYERS OVERVIEW -->
   <section id="layers">
     <div class="sec-head">
-      <div class="sec-kicker" id="sk-layers">АРХІТЕКТУРА ПРОСТОЮ МОВОЮ</div>
-      <h2 id="st-layers">Як усе влаштовано — 4 рівні «електронної плати»</h2>
-      <p id="sp-layers">Головне правило: сирі цифри заходять з одного боку й лягають у центр, а всі дашборди зверху лише читають їх живими формулами.</p>
+      <div class="sec-kicker" id="sk-layers">FOR THE CURIOUS · OPTIONAL FROM HERE</div>
+      <h2 id="st-layers">How it works — 4 Circuit Board Layers</h2>
+      <p id="sp-layers">Core principle: raw numbers enter on one side and land in the center core; every dashboard on top only reads them via live formulas.</p>
     </div>
     <div class="grid-4" id="layers-grid"></div>
   </section>
@@ -576,31 +576,31 @@
   <!-- EMBEDDED 2D / 3D VIEWER -->
   <section id="maps">
     <div class="sec-head">
-      <div class="sec-kicker" id="sk-maps">ІНТЕРАКТИВНІ СХЕМИ</div>
-      <h2 id="st-maps">Жива 2D-плата і 3D-мапа потоків</h2>
-      <p id="sp-maps">Клікни на будь-яку вкладку прямо на схемі, щоб підсвітити її входи, виходи та точні формули. Обидва графіки читають один компактний файл <code>docs/architecture-data.js</code>.</p>
+      <div class="sec-kicker" id="sk-maps">INTERACTIVE DIAGRAMS</div>
+      <h2 id="st-maps">Live 2D Circuit & 3D Layered Map</h2>
+      <p id="sp-maps">Click any tab on the diagram to isolate its wires and inspect exact formulas. Both maps read one compact file: docs/architecture-data.js.</p>
     </div>
     <div class="viewer-bar">
       <div class="tab-group">
-        <button class="btn tab-btn active" data-map="2d" id="tab-2d">2D-плата (зв'язки й проводка)</button>
-        <button class="btn tab-btn" data-map="3d" id="tab-3d">3D-мапа (4 рівні)</button>
+        <button class="btn tab-btn active" data-map="2d" id="tab-2d">2D Circuit (wires & formulas)</button>
+        <button class="btn tab-btn" data-map="3d" id="tab-3d">3D Layered Map (4 levels)</button>
       </div>
       <div class="tab-group">
-        <a class="btn" href="./architecture-map-2d.html" target="_blank" id="open-2d">Відкрити 2D на весь екран ↗</a>
-        <a class="btn" href="./architecture-map-3d.html" target="_blank" id="open-3d">Відкрити 3D на весь екран ↗</a>
+        <a class="btn" href="./architecture-map-2d.html" target="_blank" id="open-2d">Open 2D full screen ↗</a>
+        <a class="btn" href="./architecture-map-3d.html" target="_blank" id="open-3d">Open 3D full screen ↗</a>
       </div>
     </div>
     <div class="viewer-frame-wrap">
-      <iframe id="map-frame" src="./architecture-map-2d.html?embed=1"></iframe>
+      <iframe id="map-frame"></iframe>
     </div>
   </section>
 
   <!-- FORMULA DRILL-DOWN EXPLORER -->
   <section id="formulas">
     <div class="sec-head">
-      <div class="sec-kicker" id="sk-formulas">ЗАГЛИБЛЕННЯ ДО РІВНЯ ФОРМУЛИ</div>
-      <h2 id="st-formulas">Провідник формул по всіх 18 вузлах</h2>
-      <p id="sp-formulas">Вибери будь-яку вкладку або сервіс ліворуч — побачиш, що там вводиться руками, звідки приходять дані й які саме формули Google Sheets рахують кожну цифру.</p>
+      <div class="sec-kicker" id="sk-formulas">DRILL DOWN TO EXACT FORMULAS</div>
+      <h2 id="st-formulas">Formula Explorer across all 18 nodes</h2>
+      <p id="sp-formulas">Pick any tab or service in the list to inspect manual inputs, connections, and the exact Google Sheets formulas computing each metric. Formulas are shown in English; a sheet switched to Ukrainian has the same formulas with Ukrainian tab and status names.</p>
     </div>
     <div class="explorer">
       <div class="node-picker" id="node-picker"></div>
@@ -610,15 +610,13 @@
 
 </main>
 
-<footer id="footer-txt">
-  Personal Finance with Monobank · Працює офлайн · Єдине джерело даних для схем: <code>docs/architecture-data.js</code>
-</footer>
+<footer id="footer-txt">Personal Finance with Monobank · Works offline · Single source of truth: docs/architecture-data.js</footer>
 
 <!-- Interactive Documentation Modal -->
 <div class="modal-backdrop" id="docs-modal" role="dialog" aria-modal="true">
   <div class="modal-box">
     <div class="modal-head">
-      <h2 id="docs-modal-title">📖 Документація: як користуватись таблицею</h2>
+      <h2 id="docs-modal-title">📖 User Guide: How to Use the Spreadsheet</h2>
       <button class="btn" id="btn-docs-close" style="padding:5px 11px">✕</button>
     </div>
     <div class="modal-body">
@@ -632,7 +630,7 @@
 <script src="./first-run.js"></script>
 <script src="./settings-demo.js"></script>
 <script>
-let lang = 'uk';
+let lang = window.pfLang.get();
 let activeMap = '2d';
 let selectedNode = 'HM';
 
@@ -909,6 +907,7 @@ function renderExplorer() {
 function renderAll() {
   const t = T[lang];
   document.documentElement.lang = lang;
+  document.title = 'Personal Finance with Monobank — ' + (lang === 'uk' ? 'Інтерактивний гід та архітектура' : 'Interactive Guide & Architecture');
   document.getElementById('nl-setup').textContent = t.nl.setup;
   document.getElementById('nl-layers').textContent = t.nl.layers;
   document.getElementById('nl-maps').textContent = t.nl.maps;
@@ -941,6 +940,7 @@ function renderAll() {
   document.getElementById('tab-3d').textContent = t.tab3d;
   document.getElementById('open-2d').textContent = t.open2d;
   document.getElementById('open-3d').textContent = t.open3d;
+  ['2d', '3d'].forEach(m => { document.getElementById('open-' + m).href = `./architecture-map-${m}.html?lang=${lang}`; });
 
   document.getElementById('sk-formulas').textContent = t.skFormulas;
   document.getElementById('st-formulas').textContent = t.stFormulas;
@@ -1213,11 +1213,13 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape') docsModal.clas
 
 document.getElementById('btn-lang').addEventListener('click', () => {
   lang = lang === 'uk' ? 'en' : 'uk';
+  window.pfLang.set(lang);
   renderAll();
   syncFrame();
 });
 
 renderAll();
+syncFrame();
 
 // Lo-Fi Interactive Google Sheets Grid background
 (function initSheetsGridBg() {
