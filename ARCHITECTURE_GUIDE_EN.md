@@ -109,14 +109,14 @@ flowchart TD
   HI["Annual Report (74 formulas)"]
   SU["Payments (13 formulas per row + totals B3:B6)"]
   GO["Goals (35 formulas)"]
-  PN["My plan (26 formulas)"]
+  PN["My plan (33 formulas)"]
   INV["Investments (68 formulas)"]
-  CS["Cash (4 formulas)"]
+  CS["Cash (6 formulas)"]
 
   SE -->|"USD/EUR rates B41:B42"| AC
   TX -->|"manual account sums"| AC
   CA -->|"VLOOKUP type (Expense/Income)"| TX
-  HM -->|"selected account E4 → col O"| TX
+  HM -->|"selected account E4 → col Q"| TX
 
   TX -->|"spending, income, taxes, saved"| HM
   AC -->|"cards, FOP, jars, credit"| HM
@@ -159,13 +159,13 @@ flowchart TD
   - `E8:E9` — filters excluding eSupport accounts (`<>*єПідтримка*`, `<>*eSupport*`);
   - `E14:E15` — date and row index of the nearest upcoming payment from `Payments`;
   - `E17:E18` — FX rate and currency symbol of the chosen display currency (`₴`, `\$`, `€`).
-- **`Payments!M:U` (hidden columns):** statement word, person flag, norm, sent this month, "Above the norm" for 4 months (`Q:T`), and whether the payment counts this month (`U`).
+- **`Payments!M:U` (hidden columns):** statement word, kind of row (1 — a person, 2 — a bill in several parts), norm, sent this month, "Above the norm" for 4 months (`Q:T`), and whether the payment counts this month (`U`).
 - **`My plan!D` (hidden column):** the values in use (your own number or the one from the table).
-- **`Transactions!G2, I2, J2, O2` (4 `ARRAYFORMULA` columns):**
-  - `G` — UAH amount (`amount × rate`);
-  - `I` — operation type (`Expense` / `Income` / `Transfer`) via `VLOOKUP` into `Categories`;
-  - `J` — month bucket (1st day of month);
-  - `O` — amount for the account currently selected on `Home` (feeds `Annual Report`).
+- **`Transactions!B2, L2, M2, Q2` (4 `ARRAYFORMULA` columns):**
+  - `B` — UAH amount (`amount × rate`);
+  - `L` — operation type (`Expense` / `Income` / `Transfer`) via `VLOOKUP` into `Categories`;
+  - `M` — month bucket (1st day of month);
+  - `Q` — amount for the account currently selected on `Home` (feeds `Annual Report`).
 
 ---
 
@@ -196,7 +196,7 @@ flowchart LR
 **Dropdown Data Validation Sources:**
 - `Settings!E2:E300` (months) → `Home!B3`
 - `Settings!H2:H40` (accounts) → `Home!B4`
-- `Settings!G2:G100` (active categories) → `Home!B66`, `Transactions!H`, `Rules!C`
+- `Settings!G2:G100` (active categories) → `Home!B66`, `Transactions!C`, `Rules!C`
 - `Categories!A2:A60` (all categories) → `Accounts!B6`, `Cash!C8, C13:C512`
 - `Accounts (data)!A2:A40` (all accounts) → `Goals!C2:C30`, `Accounts!B4`
 - `Annual Report!F3:F20` (years with data) → `Annual Report!B3, D3`
@@ -257,13 +257,13 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- |
 | **Getting started** | Visible | Onboarding | None (setup guide) | Hidden after connecting Monobank |
 | **Home** | Visible | Main dashboard | 3 yellow pickers: month (`B3`), account (`B4`), category (`B66`) | 177 formulas + `homeFocus_` script (totals, balances, limit, top spending, next payment, required payments and "Above the norm" in rows 83–112) |
-| **Transactions** | Visible | Master ledger | Category (`H`), "For all similar" (`P`), "Recurring payment" (`R`) | Monobank import + `Cash`/`Accounts` entries + 4 `ARRAYFORMULA` columns (`G, I, J, O`) |
-| **Payments** | Visible | Recurring bills | Name, amount, day, period, reminder, statement word, "Active from" / "Active until", "Cancelled" | Status, next date, "Sent" and totals `B3:B6` from `Transactions`; feeds Calendar, Email & `Home` |
+| **Transactions** | Visible | Master ledger | Category (`C`), "For all similar" (`F`), "Recurring payment" (`G`) | Monobank import + `Cash`/`Accounts` entries + 4 `ARRAYFORMULA` columns (`B, L, M, Q`) |
+| **Payments** | Visible | Recurring bills | Name, amount, day, period, reminder, statement word, "Active from" / "Active until", "Done", "Cancelled" | Status, next date, "Sent" and totals `B3:B6` from `Transactions`; feeds Calendar, Email & `Home` |
 | **Goals** | Visible | Save up or keep at least | Name, sum, source, start & deadline, type, alerts. Row order is the priority | Status Normal / Attention / Important; reads `Investments`, pulls balance from `Accounts (data)` and monthly bills from `Payments` |
 | **My plan** | Visible | Calculator | Optional: your own numbers, a spending cut and a goal (yellow column `C`) | Column `B`: averages of the last 3 full months (all accounts), `Payments`, jars; shows what is left per month and how many months a goal takes |
 | **Investments** | Visible | Portfolio tracker | Asset type, current market value (if different) | Pulls contributions & payouts from `Transactions`, feeds total (`B5`) to `Home` |
 | **Accounts** | Visible | Balance view + manual entry | Manual transaction form + starting balances for manual accounts | Rebuilt by `accountsView_` script from `Accounts (data)` |
-| **Cash** | Visible | Fast cash log | Top form (amount, category, note, "Income", "Save") or rows below | `cashEdited_` mirrors every row into `Transactions`; formulas compute running balance |
+| **Cash** | Visible | Fast cash log | Top form (amount, currency ₴/$/€, category, note, "Income", "Save") or rows below | `cashEdited_` mirrors every row into `Transactions`; formulas compute running balance |
 | **Annual Report** | Visible | 2-year comparison | Pick 2 years (`B3`, `D3`) | 74 formulas pulling from `Transactions` (`O`), `Categories`, and `Home` account filter |
 | **Settings** | Visible | Control panel | Limit, alert thresholds, language, currency, theme & colors, invoice and FOP taxes | USD/EUR rates from Monobank + hidden `E:H` reference lists for the whole workbook |
 | **Accounts (data)** | Hidden | Balance engine | Starting balance for manual accounts (`J`) | Balances & credit limits from Monobank + UAH conversion using `Settings` FX rates |

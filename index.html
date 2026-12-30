@@ -583,14 +583,14 @@ const T = {
       ['1. Точки входу', 'Monobank API (щохвилини), вкладка «Готівка», ручна форма в «Рахунках» та «Налаштування» (ліміт, валюта, тема).'],
       ['2. Ядро даних', '«Транзакції» (усі операції) + 3 приховані тех-вкладки: «Рахунки (дані)», «Категорії» та «Правила» авто-категоризації.'],
       ['3. Екрани та звіти', '«Головна» (177 формул), «Звіт за рік», «Платежі», «Цілі», калькулятор «Мій план», «Інвестиції» і вітрина «Рахунки» — читають ядро.'],
-      ['4. Зовнішні виходи', 'Щоденний Email-звіт без сум, події в Google Calendar «Finance» та щомісячний .xlsx бекап на Drive.']
+      ['4. Зовнішні виходи', 'Email-звіт без сум (раз на день, коли є новини), події в Google Calendar «Finance» та щомісячний .xlsx бекап на Drive.']
     ],
     skMaps: 'ІНТЕРАКТИВНІ СХЕМИ', stMaps: 'Жива 2D-плата і 3D-мапа потоків',
     spMaps: 'Клікни на будь-яку вкладку прямо на схемі, щоб підсвітити її входи, виходи та точні формули. Обидва графіки читають один компактний файл docs/architecture-data.js.',
     tab2d: "2D-плата (зв'язки й проводка)", tab3d: '3D-мапа (4 рівні)',
     open2d: 'Відкрити 2D на весь екран ↗', open3d: 'Відкрити 3D на весь екран ↗',
     skFormulas: 'ЗАГЛИБЛЕННЯ ДО РІВНЯ ФОРМУЛИ', stFormulas: 'Провідник формул по всіх 18 вузлах',
-    spFormulas: 'Вибери будь-яку вкладку або сервіс ліворуч — побачиш, що там вводиться руками, звідки приходять дані й які саме формули Google Sheets рахують кожну цифру.',
+    spFormulas: 'Вибери будь-яку вкладку або сервіс ліворуч — побачиш, що там вводиться руками, звідки приходять дані й які саме формули Google Sheets рахують кожну цифру. Формули показано англійською; у таблиці українською мовою ті самі формули мають українські назви вкладок і статусів.',
     layerNames: ['1. Точки входу', '2. Ядро даних', '3. Екрани та звіти', '4. Зовнішні виходи'],
     manual: 'Що змінює людина', auto: 'Що рахується / працює само',
     inc: 'Звідки приходять дані', out: 'Куди передає далі',
@@ -601,13 +601,13 @@ const T = {
     faqs: [
       ['Чи безпечно вводити токен Monobank?', 'Так. Токен Monobank працює лише на читання виписки та балансів — переказати чи списати гроші ним неможливо. У таблиці він ніколи не записується в клітинки: зберігається тільки в закритих User Properties твого Google-акаунта.'],
       ['Чому Google показує попередження при першому запуску?', 'Бо скрипт живе всередині твоєї копії таблиці і не проходить публікацію в Google Workspace Marketplace. Ти даєш дозвіл своєму ж скрипту працювати з твоєю ж таблицею, поштою й календарем.'],
-      ['Як вести готівку з телефона?', 'На «Головній» у клітинці B1 є кнопка «💵 Готівка →». Зверху закріплена форма: сума без мінуса, категорія, коментар (можна надиктувати голосом) і галочка «Записати». Рядок автоматично потрапляє в «Транзакції».'],
+      ['Як вести готівку з телефона?', 'На «Головній» у клітинці B1 є кнопка «💵 Готівка →». Зверху закріплена форма: сума без мінуса, валюта (₴, $ або €), категорія, коментар (можна надиктувати голосом) і галочка «Записати». Рядок автоматично потрапляє в «Транзакції». Залишок у кожній валюті окремий, а у звітах долари та євро рахуються в гривні за курсом на день запису.'],
       ['Що робити з іншими банками (Приват, ПУМБ тощо)?', 'Особистого API, як у Monobank, в інших банків немає. Тому в таблиці є ручні рахунки на вкладці «Рахунки» — можна задати початковий баланс і додавати операції вручну або через імпорт CSV.'],
-      ['Як додавати регулярні платежі?', 'Тільки вручну: або поставити галочку «Регулярний платіж» (колонка R) у «Транзакціях», або вписати рядок на вкладці «Платежі». Скрипт сам нічого не вигадує — лише звіряє фактичні оплати: рахунки й підписки за сумою ±25%, перекази людям за сумою всього місяця.'],
+      ['Як додавати регулярні платежі?', 'Тільки вручну: або поставити галочку «Регулярний платіж» (колонка G) у «Транзакціях», або вписати рядок на вкладці «Платежі». Скрипт сам нічого не вигадує — лише звіряє фактичні оплати: рахунки й підписки за сумою ±25%, перекази людям за сумою всього місяця.'],
       ['Як таблиця розуміє, що обов’язкове вже оплачено?', 'Статус ставиться сам за випискою: «Оплачено», «Частково» або «Не оплачено». Людям рахується сума всіх переказів за місяць, тож можна платити частинами. Усе, що більше за суму в «Платежах», видно як «Понад норму» — по кожній людині й за 4 місяці. Підсумок — унизу «Головної».'],
       ['А якщо я або ШІ-помічник зіпсує формулу?', 'Раз на день скрипт звіряє обчислювані клітинки зі своїм кодом і повертає зіпсовані. Те, що введено в жовті клітинки, лишається. Значення, вписане поверх спискової формули, не видаляється, а лише записується в службовий журнал.'],
-      ['Що показує «Мій план»?', 'Це калькулятор. Сіра колонка — цифри з таблиці: доходи й витрати там середні за 3 останні повні місяці з усіх рахунків. У жовту можна вписати свою цифру. Видно, скільки лишається на місяць зараз і після тимчасових платежів та за скільки місяців збереться мета. Порожня жовта клітинка повертає цифру з таблиці.'],
-      ['Як працюють сповіщення на пошту і бекап?', 'Листи конфіденційні: у темі немає сум і імен, замість грошей — відсотки або «•••». У блоці обов’язкового видно назви платежів так, як їх вписано в «Платежах». Бекап запускається сам 1-го числа о 03:00 і зберігає .xlsx у папку «Finance backup» на Диску (тримає до 3 останніх файлів).']
+      ['Що показує «Мій план»?', 'Це калькулятор. Сіра колонка — цифри з таблиці: доходи й витрати там середні за 3 останні повні місяці з усіх рахунків. У жовту можна вписати свою цифру. Видно, скільки лишається на місяць зараз і після тимчасових платежів та за скільки місяців збереться мета. Мета за замовчуванням — подушка на 3 місяці: витрати попереднього місяця, податки, частка рідких платежів і відкладене, помножені на 3. Порожня жовта клітинка повертає цифру з таблиці.'],
+      ['Як працюють сповіщення на пошту і бекап?', 'Приходить не більше одного звіту на день і лише тоді, коли є новини. Час у «Налаштуваннях» — це година, у межах якої Google надсилає лист: 08:00 означає між 8:00 і 9:00. Велика витрата приходить окремим листом одразу після імпорту. Листи конфіденційні: у темі немає сум і імен, замість грошей — відсотки або «•••». У блоці обов’язкового видно назви платежів так, як їх вписано в «Платежах». Бекап запускається сам 1-го числа о 03:00 і зберігає .xlsx у папку «Finance backup» на Диску (тримає до 3 останніх файлів).']
     ],
     footer: 'Personal Finance with Monobank · Працює офлайн · Єдине джерело даних для схем: docs/architecture-data.js'
   },
@@ -637,14 +637,14 @@ const T = {
       ['1. Data Entry', 'Monobank API (every min), Cash tab, manual form in Accounts, and Settings (limit, currency, theme).'],
       ['2. Data Core', 'Transactions (master ledger) + 3 hidden service tabs: Accounts (data), Categories, and Rules for auto-categorization.'],
       ['3. Views & Reports', 'Home (177 formulas), Annual Report, Payments, Goals, the My plan calculator, Investments, and Accounts view — all read the core.'],
-      ['4. External Outputs', 'Daily Email report with no amounts, Google Calendar "Finance" events, and monthly .xlsx Drive backups.']
+      ['4. External Outputs', 'Email report with no amounts (once a day, when there is news), Google Calendar "Finance" events, and monthly .xlsx Drive backups.']
     ],
     skMaps: 'INTERACTIVE DIAGRAMS', stMaps: 'Live 2D Circuit & 3D Layered Map',
     spMaps: 'Click any tab on the diagram to isolate its wires and inspect exact formulas. Both maps read one compact file: docs/architecture-data.js.',
     tab2d: '2D Circuit (wires & formulas)', tab3d: '3D Layered Map (4 levels)',
     open2d: 'Open 2D full screen ↗', open3d: 'Open 3D full screen ↗',
     skFormulas: 'DRILL DOWN TO EXACT FORMULAS', stFormulas: 'Formula Explorer across all 18 nodes',
-    spFormulas: 'Pick any tab or service on the left to inspect manual inputs, connections, and the exact Google Sheets formulas computing each metric.',
+    spFormulas: 'Pick any tab or service on the left to inspect manual inputs, connections, and the exact Google Sheets formulas computing each metric. Formulas are shown in English; a sheet switched to Ukrainian has the same formulas with Ukrainian tab and status names.',
     layerNames: ['1. Data Entry', '2. Data Core', '3. Views & Reports', '4. External Outputs'],
     manual: 'Manual input', auto: 'Auto-calculated / synced',
     inc: 'Incoming data', out: 'Outgoing data',
@@ -655,13 +655,13 @@ const T = {
     faqs: [
       ['Is the Monobank token safe?', 'Yes. The token is read-only — it can only fetch statements and balances, never move money. It is never written into any spreadsheet cell; it lives exclusively in your private Apps Script User Properties.'],
       ['Why does Google show a warning on first run?', 'Because the script lives inside your own copy rather than the public Marketplace. You are granting your own script permission to access your own sheet, Gmail, and Calendar.'],
-      ['How do I log cash on my phone?', 'Tap "💵 Cash →" in Home B1. A frozen quick form sits at the top: amount (no minus needed), category, note (voice dictation works great), and "Save". Every row syncs into Transactions automatically.'],
+      ['How do I log cash on my phone?', 'Tap "💵 Cash →" in Home B1. A frozen quick form sits at the top: amount (no minus needed), currency (₴, $ or €), category, note (voice dictation works great), and "Save". Every row syncs into Transactions automatically. Each currency has its own balance; reports count dollars and euros in hryvnias at the rate of the day the entry was saved.'],
       ['What about other banks?', 'Other Ukrainian banks do not offer a personal read-only API like Monobank. Use manual accounts on the Accounts tab with a starting balance and manual entries or CSV import.'],
-      ['How are recurring payments added?', 'Only by you — either check "Recurring payment" (col R) in Transactions or add a row in Payments. Nothing is auto-guessed; formulas match actual payments: bills and subscriptions within ±25%, transfers to people by the total of the month.'],
+      ['How are recurring payments added?', 'Only by you — either check "Recurring payment" (col G) in Transactions or add a row in Payments. Nothing is auto-guessed; formulas match actual payments: bills and subscriptions within ±25%, transfers to people by the total of the month.'],
       ['How does the sheet know a required payment is paid?', 'The status comes from the statement: "Paid", "Partly" or "Not paid". For people, all transfers of the month are added up, so paying in parts works. Anything over the amount in Payments shows as "Above the norm" — per person and for 4 months. The summary is at the bottom of Home.'],
       ['What if I or an AI assistant break a formula?', 'The script compares the calculated cells with its own code once a day and restores the broken ones. What you typed in the yellow cells stays. A value typed over a list formula is not deleted, only noted in the service log.'],
-      ['What does My plan show?', 'It is a calculator. The grey column holds numbers from the table: income and spending there are averages of the last 3 full months, all accounts. The yellow column takes your own number. It shows what is left per month now and after temporary payments, and how many months a goal takes. An empty yellow cell brings the table number back.'],
-      ['How do emails and backups work?', 'Emails are privacy-safe: neutral subject, percentages or "•••" instead of amounts. The required block shows payment names as typed in Payments. Backups run on the 1st at 03:00, saving an .xlsx to Drive (max 3 files).']
+      ['What does My plan show?', 'It is a calculator. The grey column holds numbers from the table: income and spending there are averages of the last 3 full months, all accounts. The yellow column takes your own number. It shows what is left per month now and after temporary payments, and how many months a goal takes. The default goal is a 3-month cushion: spending of the previous month, taxes, a share of rare payments and money put aside, times 3. An empty yellow cell brings the table number back.'],
+      ['How do emails and backups work?', 'At most one report a day, and only when there is news. The time in Settings is the hour within which Google sends it: 08:00 means between 8:00 and 9:00. A large expense comes as a separate email right after the import. Emails are privacy-safe: neutral subject, percentages or "•••" instead of amounts. The required block shows payment names as typed in Payments. Backups run on the 1st at 03:00, saving an .xlsx to Drive (max 3 files).']
     ],
     footer: 'Personal Finance with Monobank · Works offline · Single source of truth: docs/architecture-data.js'
   }
@@ -926,24 +926,24 @@ const DOCS = {
     { id: 'tx', title: 'Транзакції', h: 'Транзакції — кліки й галочки (08_demo.gs)',
       p: 'Головна база операцій із Monobank, Готівки та Рахунків. Скрипт learnCategory_ слухає три колонки:',
       li: [
-        'Колонка H (Категорія) — вибираєш іншу категорію: змінюється лише цей рядок, а в Q («Змінено вручну») ставиться TRUE, щоб правила його не перетирали.',
-        'Колонка P (галочка «Для всіх схожих») — ставить галочку → скрипт записує нове правило у «Правила», перекатегоризовує схожі операції й сам знімає галочку.',
-        'Колонка R (галочка «Регулярний платіж») — ставить галочку → payFromTx_ одразу додає цей платіж у вкладку «Платежі» з назвою, сумою й днем місяця.',
-        'Колонки G (сума грн), I (тип), J (місяць), O (фільтр рахунку) — це 4 живі ARRAYFORMULA у рядку 2, вони захищені.'
+        'Колонка C (Категорія) — вибираєш іншу категорію: змінюється лише цей рядок, а в прихованій R («Вручну») ставиться TRUE, щоб правила його не перетирали.',
+        'Колонка F (галочка «Для всіх схожих») — ставить галочку → скрипт записує нове правило у «Правила», перекатегоризовує схожі операції й сам знімає галочку.',
+        'Колонка G (галочка «Регулярний платіж») — ставить галочку → payFromTx_ одразу додає цей платіж у вкладку «Платежі» з назвою, сумою й днем місяця.',
+        'Колонки B (сума грн), L (тип), M (місяць), Q (фільтр рахунку) — це 4 живі ARRAYFORMULA у рядку 2, вони захищені. Службові колонки I:R приховані.'
       ],
-      tip: 'Скрипт ніколи не додає регулярні платежі автоматично — тільки коли ти сам ставиш галочку в R або вписуєш на вкладці «Платежі».' },
+      tip: 'Скрипт ніколи не додає регулярні платежі автоматично — тільки коли ти сам ставиш галочку в G або вписуєш на вкладці «Платежі».' },
     { id: 'cash', title: 'Готівка', h: 'Готівка — форма для телефона (18_cash.gs)',
       p: 'Верхні рядки 1–10 закріплені на екрані. Кожна дія синхронізується з «Транзакціями» через cashEdited_.',
       li: [
-        'C7 (Сума) — вводиш число без мінуса (наприклад, 120).',
+        'C7 (Сума) — вводиш число без мінуса (наприклад, 120). D7 (Валюта) — ₴, $ або €; після запису знову ₴.',
         'C8 (Категорія) — вибираєш зі списку (якщо не вибрати, підставиться «Нерозібране»).',
         'C9 (Коментар) — короткий підпис (зручно надиктувати голосом на телефоні).',
         'A10 (галочка «Дохід») — став тільки якщо це надходження готівки, а не витрата.',
-        'C10 (галочка «Записати») — штампує поточну дату й час, вставляє запис першим у список (рядок 13+), дзеркалить у «Транзакції» під рахунком «Готівка» й очищає форму.',
+        'C10 (галочка «Записати») — штампує поточну дату й час, вставляє запис першим у список (рядок 13+), дзеркалить у «Транзакції» під рахунком «Готівка» (для $ і € — «Готівка USD» / «Готівка EUR») й очищає форму.',
         'Рядки 13+ (A–D) — можна правити або очищати старі записи: зміни й видалення одразу оновлюють «Транзакції».',
         'D1 («← Головна») — швидке повернення на Головну.'
       ],
-      tip: 'Зверху в D2–D5 формули одразу показують поточний залишок готівки, витрати/доходи за місяць і кількість «Нерозібраного».' },
+      tip: 'Зверху в B2–D2 — окремі залишки в ₴, $ і €, у D3–D5 — витрати/доходи за місяць і кількість «Нерозібраного».' },
     { id: 'accounts', title: 'Рахунки', h: 'Рахунки — ручні операції й баланси (16_manual.gs)',
       p: 'Зручна вітрина карток, ФОП, банок і ручних рахунків (інші банки, готівка). Слухає avEdited_.',
       li: [
@@ -957,11 +957,12 @@ const DOCS = {
     { id: 'payments', title: 'Платежі', h: 'Платежі — регулярні рахунки (09_payments.gs)',
       p: 'Контроль комуналки, підписок, оренди. Таблиця сама звіряє оплати з «Транзакціями».',
       li: [
-        'A (Назва), B (Сума), C (День місяця), D (Період: Щомісяця / Щокварталу / Щороку) — вводиш вручну або прилітає з галочки R у «Транзакціях».',
+        'A (Назва), B (Сума), C (День місяця), D (Період: Щомісяця / Раз на 2 місяці / Щокварталу / Щороку) — вводиш вручну або прилітає з галочки G у «Транзакціях».',
         'E (Нагадування) — вибираєш «Пошта», «Календар» (додає повторювану подію в Google Calendar «Finance» без суми) або «Ні».',
-        'G (Слово з виписки) — за ним формула шукає оплату в «Транзакціях»: рахунки й підписки з допуском ±25% по сумі, людей — за сумою всіх переказів місяця. Якщо порожньо, бере назву з A.',
+        'G (Слово з виписки) — за ним формула шукає оплату в «Транзакціях»: рахунки й підписки з допуском ±25% по сумі, людей — за сумою всіх переказів місяця. Комуналка з кількох частин: до 6 слів через «;», усі списання місяця складаються. Якщо порожньо, бере назву з A.',
         'V («Діє з») і W («Діє до») — термін платежу, обидва необов’язкові: для розстрочки, кредиту, курсу. До початку статус «Згодом», після останнього місяця «Завершено» — і платіж більше не обов’язковий.',
         'L («Надіслано, грн») і B4:B6 — скільки вже надіслано, обов’язкове за місяць, оплачено й «Понад норму».',
+        'Рядок без суми — це справа: «передати показники», «купити ліки». J (галочка «Зроблено») закриває її, а новий місяць сам знімає галочку. Так само можна закрити оплату, якої немає у виписці.',
         'K (галочка «Скасовано») — вимикає платіж: він стає сірим і перестає рахуватись у місячних сумах B3 і B4.'
       ],
       tip: 'Колонки F (Статус), H (Остання оплата), I (Наступна дата) і L (Надіслано) рахуються самі. Людина в «Платежах» — це той, чиї перекази мають категорію «Сім’я» або «Перекази людям».' },
@@ -984,7 +985,7 @@ const DOCS = {
         'B («З таблиці», сіра) — дохід, обов’язкове, податки, решта витрат, тимчасовий платіж. Доходи й витрати — середнє за 3 останні повні місяці, завжди всі рахунки.',
         'C («Моя цифра», жовта) — необов’язково: вписана цифра замінює сіру, порожня клітинка повертає цифру з таблиці.',
         'C11 — на скільки зменшити решту витрат (наприклад, 25%).',
-        'C12 («Моя мета») — подушка на 1, 3 або 6 місяців обов’язкових платежів або своя сума в C13. «Уже відкладено» (B14) — усі гроші в банках.',
+        'C12 («Моя мета») — подушка: усе, що йде за місяць, × 1, 3 або 6 (сума в B12, розклад у рядках 21–26: витрати попереднього місяця, податки, рідкі платежі, відкладене), або своя сума в C13. «Уже відкладено» (B14) — усі гроші в банках.',
         'C16 («Лишається на місяць»), C17 («Після тимчасового платежу»), C18 («Мета») — результат. Тимчасові — це платежі, у яких заповнено «Діє до».'
       ],
       tip: 'Вкладка стоїть одразу після «Цілей». Посилання B103 на Головній видно, коли там показано «Понад норму по місяцях».' },
@@ -994,7 +995,7 @@ const DOCS = {
         'B3 (Основний рік) — вибираєш рік зі списку; hiCompare_ сам показує або ховає колонки порівняння, якщо за інший рік є дані.',
         'D3 (Рік для порівняння) — вибираєш другий рік, щоб побачити різницю по кожному місяцю й категорії.'
       ],
-      tip: 'Усі 74 формули на вкладці читають колонку O із «Транзакцій», тож фільтр рахунку на Головній діє і тут.' },
+      tip: 'Усі 74 формули на вкладці читають колонку Q із «Транзакцій», тож фільтр рахунку на Головній діє і тут.' },
     { id: 'settings', title: 'Налаштування', h: 'Налаштування — що запускає кожна клітинка (05_checkboxes.gs)',
       p: 'Пульт керування в колонках A:B. Приховані колонки E:H містять живі списки — не чіпай їх.',
       li: [
@@ -1036,24 +1037,24 @@ const DOCS = {
     { id: 'tx', title: 'Transactions', h: 'Transactions — edits & checkboxes (08_demo.gs)',
       p: 'Master ledger for Monobank, Cash, and manual accounts. learnCategory_ listens to 3 columns:',
       li: [
-        'Col H (Category) — changes just that row and sets col Q ("Edited manually") to TRUE so rules will not overwrite it.',
-        'Col P ("For all similar" checkbox) — ticking it saves a new rule in Rules, recategorizes matching rows, and unchecks itself.',
-        'Col R ("Recurring payment" checkbox) — ticking it runs payFromTx_ and adds the bill to Payments with name, amount, and day.',
-        'Cols G (UAH), I (type), J (month), O (selected account) — 4 protected ARRAYFORMULA columns in row 2.'
+        'Col C (Category) — changes just that row and sets the hidden col R ("Edited manually") to TRUE so rules will not overwrite it.',
+        'Col F ("For all similar" checkbox) — ticking it saves a new rule in Rules, recategorizes matching rows, and unchecks itself.',
+        'Col G ("Recurring payment" checkbox) — ticking it runs payFromTx_ and adds the bill to Payments with name, amount, and day.',
+        'Cols B (UAH), L (type), M (month), Q (selected account) — 4 protected ARRAYFORMULA columns in row 2. Service columns I:R are hidden.'
       ],
-      tip: 'Recurring payments are never auto-guessed — only added when you tick col R or type them in Payments.' },
+      tip: 'Recurring payments are never auto-guessed — only added when you tick col G or type them in Payments.' },
     { id: 'cash', title: 'Cash', h: 'Cash — mobile quick-entry form (18_cash.gs)',
       p: 'Rows 1–10 stay frozen on screen. Every action mirrors to Transactions via cashEdited_.',
       li: [
-        'C7 (Amount) — enter a positive number (no minus needed).',
+        'C7 (Amount) — enter a positive number (no minus needed). D7 (Currency) — ₴, $ or €; back to ₴ after each entry.',
         'C8 (Category) — pick from list (defaults to "Unsorted").',
         'C9 (Note) — short note (voice dictation works great on mobile).',
         'A10 ("Income" checkbox) — tick only for cash income.',
-        'C10 ("Save" checkbox) — stamps date/time, inserts at row 13, mirrors into Transactions under "Cash", and clears the form.',
+        'C10 ("Save" checkbox) — stamps date/time, inserts at row 13, mirrors into Transactions under "Cash" ("Cash USD" / "Cash EUR" for $ and €), and clears the form.',
         'Rows 13+ (A–D) — editing or clearing any row updates or removes its entry in Transactions.',
         'D1 ("← Home") — jump back to Home.'
       ],
-      tip: 'Top cells D2–D5 live-calculate cash balance, monthly spent/income, and count of "Unsorted" entries.' },
+      tip: 'Top cells B2–D2 show separate ₴, $ and € balances; D3–D5 show monthly spent/income (in hryvnias) and count of "Unsorted" entries.' },
     { id: 'accounts', title: 'Accounts', h: 'Accounts — manual entries & balances (16_manual.gs)',
       p: 'Clean view of cards, FOP, jars, and manual accounts (cash, other banks). Handled by avEdited_.',
       li: [
@@ -1067,11 +1068,12 @@ const DOCS = {
     { id: 'payments', title: 'Payments', h: 'Payments — recurring bills (09_payments.gs)',
       p: 'Track utilities, subscriptions, and rent. Formulas match real payments from Transactions.',
       li: [
-        'A (Name), B (Amount), C (Day of month), D (Period: Monthly / Quarterly / Yearly).',
+        'A (Name), B (Amount), C (Day of month), D (Period: Monthly / Every 2 months / Quarterly / Yearly).',
         'E (Reminder) — choose "Email", "Calendar" (creates recurring amount-free events in "Finance" calendar), or "Off".',
-        'G (Statement word) — searched in Transactions: bills and subscriptions within ±25% of the amount, people by the total of all transfers this month. Defaults to A if empty.',
+        'G (Statement word) — searched in Transactions: bills and subscriptions within ±25% of the amount, people by the total of all transfers this month. A bill in several parts: up to 6 words divided by ";", all charges of the month are added up. Defaults to A if empty.',
         'V ("Active from") and W ("Active until") — the term of a payment, both optional: instalments, a loan, a course. Before it the status is "Later", after its last month "Finished" — and the payment is no longer required.',
         'L ("Sent, UAH") and B4:B6 — how much is already sent, required this month, paid and "Above the norm".',
+        'A row without an amount is a task: "send meter readings", "buy medicine". J ("Done" checkbox) closes it, and a new month clears the tick. It also closes a payment that is not in the statement.',
         'K ("Cancelled" checkbox) — greys out the row and excludes it from monthly totals B3 and B4.'
       ],
       tip: 'Status (F), last paid date (H), next due date (I) and Sent (L) are all live formulas. A person in Payments is someone whose transfers have the category "Family" or "Transfers to people".' },
@@ -1094,7 +1096,7 @@ const DOCS = {
         'B ("From the table", grey) — income, required, taxes, other spending, temporary payment. Income and spending are averages of the last 3 full months, always all accounts.',
         'C ("My number", yellow) — optional: a typed number replaces the grey one, an empty cell brings the table number back.',
         'C11 — how much to cut other spending by (for example, 25%).',
-        'C12 ("My goal") — a cushion of 1, 3 or 6 months of required payments, or your own sum in C13. "Already saved" (B14) is all money in jars.',
+        'C12 ("My goal") — a cushion: everything a month takes × 1, 3 or 6 (the sum is in B12, the parts in rows 21–26: spending of the previous month, taxes, rare payments, money put aside), or your own sum in C13. "Already saved" (B14) is all money in jars.',
         'C16 ("Left per month"), C17 ("After the temporary payment"), C18 ("Goal") — the result. Temporary payments are those with "Active until" filled in.'
       ],
       tip: 'The tab sits right after Goals. The Home link B103 is visible when "Above the norm by month" is shown there.' },
@@ -1104,7 +1106,7 @@ const DOCS = {
         'B3 (Primary year) — triggers hiCompare_ to show or hide comparison columns automatically.',
         'D3 (Comparison year) — pick any other year with transactions to see exact deltas.'
       ],
-      tip: 'All 74 formulas read col O of Transactions, so the Home account filter applies here too.' },
+      tip: 'All 74 formulas read col Q of Transactions, so the Home account filter applies here too.' },
     { id: 'settings', title: 'Settings', h: 'Settings — what every cell triggers (05_checkboxes.gs)',
       p: 'Control panel in columns A:B. Hidden columns E:H hold live reference lists — do not overwrite them.',
       li: [
