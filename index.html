@@ -406,6 +406,49 @@
   @media (max-width: 560px) {
     .grid-4 { grid-template-columns: 1fr; }
   }
+  /* Settings without code */
+  .sd-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .sd-tabs .btn[aria-pressed="true"] { border-color: var(--blue); background: #2b3654; }
+  .sd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .sd-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; min-width: 0; }
+  .sd-cap { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .sd-sheet { background: #fff; color: #202124; border-radius: 8px; overflow: hidden; font-size: 13px; }
+  .sd-r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 150px); min-height: 36px; align-items: stretch; border-bottom: 1px solid #e3e6eb; }
+  .sd-r > span { padding: 8px 10px; line-height: 1.4; }
+  .sd-h { display: block; padding: 8px 10px; background: #eef1f6; color: #1c3359; font-weight: 600; }
+  .sd-r select, .sd-r input[type] { width: 100%; min-width: 0; background: #fff2cc; color: #202124; border: 0; border-left: 1px solid #e3e6eb; border-radius: 0; padding: 6px 8px; font: inherit; }
+  .sd-r select:focus-visible, .sd-r input:focus-visible, .sd-tabs .btn:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .sd-steps { margin: 14px 0 0 18px; font-size: 13.5px; color: #d6d1c7; }
+  .sd-steps li { margin-bottom: 5px; }
+  .sd-page { border-radius: 10px; padding: 14px; }
+  .sd-tab { border-radius: 8px; overflow: hidden; font-size: 13px; }
+  .sd-p { display: flex; justify-content: space-between; gap: 10px; padding: 7px 12px; border-bottom: 1px solid; }
+  .sd-hundred { display: flex; height: 14px; border-radius: 4px; overflow: hidden; margin: 10px 12px; }
+  .sd-mail { background: #fff; color: #202124; border-radius: 10px; padding: 14px; font-size: 13px; margin-bottom: 10px; }
+  .sd-mail b { display: block; }
+  .sd-mail small { color: #5f6368; }
+  .sd-mail ul { margin: 6px 0 0 18px; }
+  .sd-bar { height: 12px; border-radius: 6px; background: #e3e6eb; overflow: hidden; margin: 8px 0; }
+  .sd-bar i { display: block; height: 100%; }
+  .sd-note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  /* Comfortable on a phone: a low menu that scrolls sideways, headings never hidden under it */
+  section { scroll-margin-top: 48px; }
+  @media (max-width: 960px) {
+    .nav-in { padding: 8px 14px; flex-wrap: nowrap; }
+    .brand { display: none; }
+    .nav-links { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; gap: 18px; scrollbar-width: none; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a, .nav-links .btn { flex: none; white-space: nowrap; }
+    .nav-links a { padding: 9px 0; }
+    .nav-links .btn { order: -1; }
+    #btn-lang { order: -2; }
+    .sd-r select, .sd-r input[type] { font-size: 16px; }
+    .node-picker { display: flex; flex-direction: row; overflow-x: auto; scrollbar-color: #536085 transparent; min-width: 0; max-height: none; }
+    .node-picker > * { flex: none; width: auto; white-space: nowrap; }
+    .explorer > * { min-width: 0; }
+  }
+  @media (max-width: 760px) { .sd-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -421,10 +464,11 @@
     <div class="brand"><span class="brand-dot"></span><span id="nav-brand">Personal Finance with Monobank</span></div>
     <div class="nav-links">
       <a href="#setup" id="nl-setup">Налаштування</a>
+      <a href="#tune" id="nl-tune">Що змінити</a>
+      <a href="#faq" id="nl-faq">Питання</a>
       <a href="#layers" id="nl-layers">Як влаштовано</a>
       <a href="#maps" id="nl-maps">2D / 3D мапи</a>
       <a href="#formulas" id="nl-formulas">Формули</a>
-      <a href="#faq" id="nl-faq">Питання</a>
       <button class="btn" id="btn-docs">📖 Як користуватись</button>
       <button class="btn" id="btn-lang">UA / EN</button>
     </div>
@@ -440,7 +484,7 @@
       <p class="lead" id="hero-lead">Твоя власна копія таблиці, яка сама підтягує виписку з Monobank, рахує витрати, обов’язкові платежі, ліміти, цілі, інвестиції та готівку. Без сторонніх серверів — усі дані живуть лише у твоєму Google Диску.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#setup" id="hero-cta-1">Почати налаштування ↓</a>
-        <a class="btn" href="#maps" id="hero-cta-2">Дивитись 2D / 3D плату</a>
+        <a class="btn" href="#tune" id="hero-cta-2">Дивитись 2D / 3D плату</a>
         <a class="btn" href="#formulas" id="hero-cta-3">Заглибитись у формули</a>
       </div>
     </div>
@@ -470,6 +514,30 @@
       <p id="sp-setup">Усе працює простою мовою і без програмування. Скрипт копіюється разом із таблицею автоматично.</p>
     </div>
     <div class="steps-grid" id="steps-grid"></div>
+  </section>
+
+  <!-- SETTINGS WITHOUT CODE (settings-demo.js) -->
+  <section id="tune">
+    <div class="sec-head">
+      <div class="sec-kicker" id="sk-tune"></div>
+      <h2 id="st-tune"></h2>
+      <p id="sp-tune"></p>
+    </div>
+    <div class="sd-tabs" id="sd-tabs"></div>
+    <div class="sd-grid">
+      <div class="sd-card" id="sd-form"></div>
+      <div class="sd-card"><div class="sd-cap" id="sd-cap-out"></div><div id="sd-out" aria-live="polite"></div></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="sec-head">
+      <div class="sec-kicker" id="sk-faq">ЧАСТІ ПИТАННЯ</div>
+      <h2 id="st-faq">Важливі моменти простою мовою</h2>
+      <p id="sp-faq">Короткі відповіді про безпеку, інші банки, готівку, регулярні платежі й резервні копії.</p>
+    </div>
+    <div class="faq-list" id="faq-list"></div>
   </section>
 
   <!-- 4 LAYERS OVERVIEW -->
@@ -517,15 +585,6 @@
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section id="faq">
-    <div class="sec-head">
-      <div class="sec-kicker" id="sk-faq">ЧАСТІ ПИТАННЯ</div>
-      <h2 id="st-faq">Важливі моменти простою мовою</h2>
-      <p id="sp-faq">Короткі відповіді про безпеку, інші банки, готівку, регулярні платежі й резервні копії.</p>
-    </div>
-    <div class="faq-list" id="faq-list"></div>
-  </section>
 </main>
 
 <footer id="footer-txt">
@@ -547,6 +606,7 @@
 </div>
 
 <script src="./architecture-data.js"></script>
+<script src="./settings-demo.js"></script>
 <script>
 let lang = 'uk';
 let activeMap = '2d';
@@ -562,7 +622,7 @@ const T = {
     pill: '● Простий гід · 14 вкладок · Повна прозорість',
     title: 'Особисті фінанси в Google Таблицях — просто й до кожної формули',
     lead: 'Твоя власна копія таблиці, яка сама підтягує виписку з Monobank, рахує витрати, обов’язкові платежі, ліміти, цілі, інвестиції та готівку. Без сторонніх серверів — усі дані живуть лише у твоєму Google Диску.',
-    cta1: 'Почати налаштування ↓', cta2: 'Дивитись 2D / 3D плату', cta3: 'Заглибитись у формули',
+    cta1: 'Почати налаштування ↓', cta2: 'Що можна змінити самому', cta3: 'Заглибитись у формули',
     copyTitle: 'Скопіювати таблицю собі за 1 клік',
     copyDesc: 'Встав посилання на файл шаблону (або залиш стандартне) — кнопка одразу відкриє копіювання у твій Google Диск.',
     copyBtn: 'Скопіювати таблицю собі в Google Диск →',
@@ -577,7 +637,7 @@ const T = {
       ['Почекай історію', 'Скрипт сам підтягне баланси й виписку (по 1 рахунку щохвилини через ліміт банку). Вкладка «Початок роботи» сховається сама.'],
       ['Налаштуй під себе', 'У «Налаштуваннях» задай місячний ліміт, основну валюту (₴ / $ / €), спокійну тему кольорів і ранкові сповіщення.']
     ],
-    skLayers: 'АРХІТЕКТУРА ПРОСТОЮ МОВОЮ', stLayers: 'Як усе влаштовано — 4 рівні «електронної плати»',
+    skLayers: 'ДЛЯ ДОПИТЛИВИХ · ДАЛІ НЕОБОВ’ЯЗКОВО', stLayers: 'Як усе влаштовано — 4 рівні «електронної плати»',
     spLayers: 'Головне правило: сирі цифри заходять з одного боку й лягають у центр, а всі дашборди зверху лише читають їх живими формулами.',
     layers: [
       ['1. Точки входу', 'Monobank API (щохвилини), вкладка «Готівка», ручна форма в «Рахунках» та «Налаштування» (ліміт, валюта, тема).'],
@@ -590,7 +650,7 @@ const T = {
     tab2d: "2D-плата (зв'язки й проводка)", tab3d: '3D-мапа (4 рівні)',
     open2d: 'Відкрити 2D на весь екран ↗', open3d: 'Відкрити 3D на весь екран ↗',
     skFormulas: 'ЗАГЛИБЛЕННЯ ДО РІВНЯ ФОРМУЛИ', stFormulas: 'Провідник формул по всіх 18 вузлах',
-    spFormulas: 'Вибери будь-яку вкладку або сервіс ліворуч — побачиш, що там вводиться руками, звідки приходять дані й які саме формули Google Sheets рахують кожну цифру. Формули показано англійською; у таблиці українською мовою ті самі формули мають українські назви вкладок і статусів.',
+    spFormulas: 'Вибери будь-яку вкладку або сервіс у списку — побачиш, що там вводиться руками, звідки приходять дані й які саме формули Google Sheets рахують кожну цифру. Формули показано англійською; у таблиці українською мовою ті самі формули мають українські назви вкладок і статусів.',
     layerNames: ['1. Точки входу', '2. Ядро даних', '3. Екрани та звіти', '4. Зовнішні виходи'],
     manual: 'Що змінює людина', auto: 'Що рахується / працює само',
     inc: 'Звідки приходять дані', out: 'Куди передає далі',
@@ -616,7 +676,7 @@ const T = {
     pill: '● Plain-language guide · 14 tabs · Full transparency',
     title: 'Personal Finance in Google Sheets — Clear Down to Every Formula',
     lead: 'Your own spreadsheet copy that pulls Monobank statements automatically and tracks spending, required payments, limits, goals, investments, and cash. No external servers — everything lives strictly in your Google Drive.',
-    cta1: 'Start 3-min setup ↓', cta2: 'Explore 2D / 3D board', cta3: 'Drill into formulas',
+    cta1: 'Start 3-min setup ↓', cta2: 'What you can change', cta3: 'Drill into formulas',
     copyTitle: 'Copy the Spreadsheet in 1 Click',
     copyDesc: 'Paste any template Google Sheets URL (or keep the default) — the button immediately opens a clean copy into your Google Drive.',
     copyBtn: 'Copy Spreadsheet to My Google Drive →',
@@ -631,7 +691,7 @@ const T = {
       ['Wait for history', 'The script pulls balances and statements in the background (1 account/min due to bank limits). "Getting started" hides automatically.'],
       ['Tune preferences', 'In Settings, set your monthly limit, main currency (₴ / $ / €), calm color theme, and morning email digest.']
     ],
-    skLayers: 'ARCHITECTURE IN PLAIN LANGUAGE', stLayers: 'How it works — 4 Circuit Board Layers',
+    skLayers: 'FOR THE CURIOUS · OPTIONAL FROM HERE', stLayers: 'How it works — 4 Circuit Board Layers',
     spLayers: 'Core principle: raw numbers enter on one side and land in the center core; every dashboard on top only reads them via live formulas.',
     layers: [
       ['1. Data Entry', 'Monobank API (every min), Cash tab, manual form in Accounts, and Settings (limit, currency, theme).'],
@@ -644,7 +704,7 @@ const T = {
     tab2d: '2D Circuit (wires & formulas)', tab3d: '3D Layered Map (4 levels)',
     open2d: 'Open 2D full screen ↗', open3d: 'Open 3D full screen ↗',
     skFormulas: 'DRILL DOWN TO EXACT FORMULAS', stFormulas: 'Formula Explorer across all 18 nodes',
-    spFormulas: 'Pick any tab or service on the left to inspect manual inputs, connections, and the exact Google Sheets formulas computing each metric. Formulas are shown in English; a sheet switched to Ukrainian has the same formulas with Ukrainian tab and status names.',
+    spFormulas: 'Pick any tab or service in the list to inspect manual inputs, connections, and the exact Google Sheets formulas computing each metric. Formulas are shown in English; a sheet switched to Ukrainian has the same formulas with Ukrainian tab and status names.',
     layerNames: ['1. Data Entry', '2. Data Core', '3. Views & Reports', '4. External Outputs'],
     manual: 'Manual input', auto: 'Auto-calculated / synced',
     inc: 'Incoming data', out: 'Outgoing data',
@@ -893,6 +953,7 @@ function renderAll() {
   document.getElementById('footer-txt').textContent = t.footer;
   document.getElementById('btn-docs').textContent = lang === 'uk' ? '📖 Як користуватись' : '📖 User Guide';
   document.getElementById('docs-modal-title').textContent = lang === 'uk' ? '📖 Документація: як користуватись таблицею' : '📖 User Guide: How to Use the Spreadsheet';
+  renderSettingsDemo(lang);
   updateCopyStatus();
   renderExplorer();
   renderDocsModal();
